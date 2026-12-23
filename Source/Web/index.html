@@ -107,9 +107,9 @@
     <p class="help" id="layoutHelp"></p>
     <p class="help" id="mirrorWarning" role="status" hidden>Odd mirrored counts can break the rhythm at a join. Even columns and rows keep it continuous.</p>
     <div id="generatedControls">
-      <label data-unit="%">Artwork size<input id="size" type="number" min="5" max="200" value="75"></label>
+      <label data-unit="%">Artwork size<input id="size" type="number" min="5" max="200" value="112"></label>
       <div class="pair two"><label>Columns<input id="cols" type="number" min="1" max="20" value="3"></label><label>Rows<input id="rows" type="number" min="1" max="20" value="3"></label></div>
-      <label data-unit="°">Turn all<input id="rotation" type="number" min="-180" max="180" value="-15"></label>
+      <label data-unit="°">Turn all<input id="rotation" type="number" min="-180" max="180" value="0"></label>
       <details><summary>Looseness</summary>
         <label data-unit="%">Position<input id="jitter" type="number" min="0" max="100" value="0"></label>
         <label data-unit="°">Angle<input id="rotJitter" type="number" min="0" max="180" value="0"></label>
@@ -221,7 +221,7 @@
     <div class="acts"><button id="makeWay" class="btn">Make your own…</button><button id="shuffleInks" class="btn">Shuffle inks</button></div>
   </div>
   <h3>Background</h3>
-  <label>Colour<input id="bg" type="color" value="#111111"></label>
+  <label>Colour<input id="bg" type="color" value="#123c3f"></label>
   <label class="check"><input id="transparent" type="checkbox">Transparent</label>
   <label>Key colour<select id="keyColour" aria-label="Chroma key background"><option value="custom">None</option><option value="#00ff00">Green screen</option><option value="#0000ff">Blue screen</option><option value="#ff00ff">Magenta screen</option></select></label>
 </section>
