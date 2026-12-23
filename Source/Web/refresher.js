@@ -11,33 +11,20 @@ function keep(settings,preview){
  const name=prompt('Name this pattern direction','A little variation');if(!name?.trim())return;
  const img=new Image();const owner=$('suiteProjectId').value;img.onload=()=>{if($('suiteProjectId').value!==owner)return;const thumb=canvas(128,88);thumb.getContext('2d').drawImage(img,0,0,128,88);const current=directions();if(current.length>=8)return toast('Keep up to eight directions.');current.push({name:name.trim().slice(0,64),settings,preview:thumb.toDataURL()});saveBank(current);toast('Direction kept in this project. Save the project to keep it on disk.');};img.src=preview;
 }
-const toolbar=document.createElement('div');toolbar.className='repeat-refresh-bar';
-const explore=document.createElement('button');explore.textContent='Explore patterns…';explore.id='repeatExplore';
-const motifs=document.createElement('button');motifs.textContent='Edit several motifs…';motifs.id='repeatBatchMotifs';
-const check=document.createElement('button');check.textContent='Check repeat…';check.id='repeatCheck';
-toolbar.append(explore,motifs,check);document.querySelector('.workspace-bar').after(toolbar);
-const bench=$('variationBench'),slot=document.createElement('span');bench.before(slot);
-const quick=$('quickVariations');
-const family=document.createElement('label');family.textContent='Pattern family';family.innerHTML+='<select id="repeatExploreFamily"><option value="any">Any family</option><option value="ordered">Ordered repeats</option><option value="flowing">Flowing arrangements</option><option value="graphic">Graphic geometry</option></select>';
-bench.querySelector('details').before(family);
-$('compareVariations').textContent='Compare broader layouts…';
-const bankList=document.createElement('div');bankList.className='repeat-direction-bank';
-let exploreDialog=null;
-function renderBank(){bankList.replaceChildren();const list=directions();if(!list.length){bankList.textContent='Keep a direction from a comparison to find it here. Save your project to include its directions.';return;}
+const motifs=$('repeatBatchMotifs'),check=$('repeatCheck'),bankList=$('directionBank');
+$('keepCurrent').onclick=()=>{try{const settings=JagoRepeatVariations.getSettings();JagoRepeatVariations.validateRecipe({format:'jago-repeat-recipe',version:1,settings});keep(settings,repeatThumb(JagoRepeatVariations.preview(settings),256,176).toDataURL())}catch(e){toast(e.message)}};
+// A swatch of the actual repeat, two and a half tiles across.
+function repeatThumb(tile,w,h){const c=canvas(w,h),g=c.getContext('2d'),s=w/2.5/tile.width,pat=g.createPattern(tile,'repeat');pat.setTransform(new DOMMatrix().scale(s));g.fillStyle=pat;g.fillRect(0,0,w,h);return c}
+function renderBank(){bankList.replaceChildren();const list=directions();if(!list.length){bankList.innerHTML='<p class="help">Arrangements you keep are saved inside the project.</p>';return;}
  for(const [i,d]of list.entries()){
   const card=document.createElement('section'),image=new Image(),name=document.createElement('strong');image.src=d.preview;image.alt='Saved repeating proof';name.textContent=d.name;
-  const use=document.createElement('button');use.textContent='Apply';use.onclick=()=>{if(exportBusy)return toast('Wait for export to finish.');if(Object.keys(overrides).length||manualItems.length){if(!confirm('Replace this arrangement with the saved layout settings? Your sources remain and Undo restores the arrangement.'))return;}JagoRepeatVariations.apply(d.settings);exploreDialog?.querySelector('.close-dialog').click();};
+  const use=document.createElement('button');use.className='primary';use.textContent='Use';use.onclick=()=>{if(exportBusy)return toast('Wait for export to finish.');if(Object.keys(overrides).length||manualItems.length){if(!confirm('Replace this arrangement with the saved layout settings? Your sources remain and Undo restores the arrangement.'))return;}JagoRepeatVariations.apply(d.settings);};
   const rename=document.createElement('button');rename.textContent='Rename';rename.onclick=()=>{const value=prompt('Direction name',d.name);if(value?.trim()){const next=directions();if(!next[i])return;next[i].name=value.trim().slice(0,64);saveBank(next);}};
   const remove=document.createElement('button');remove.textContent='Remove';remove.onclick=()=>saveBank(directions().filter((_,j)=>j!==i));card.append(image,name,use,rename,remove);bankList.append(card);
  }
 }
-explore.onclick=()=>{
- if(exportBusy)return toast('Wait for export to finish.');if(exploreDialog?.open)return;
- const dlg=document.createElement('dialog');exploreDialog=dlg;dlg.className='repeat-refresh-dialog';
- dlg.innerHTML='<button class="close-dialog" aria-label="Close pattern exploration">×</button><h2>Explore your pattern</h2><p>Try variations to stay close to your current layout. Compare broader layouts to explore a larger change. Open Repeat these variations to enter a known seed. Applying replaces its arrangement; your sources stay and Undo restores it.</p><h3>Saved directions in this project</h3>';
- bench.open=true;dlg.querySelector('h3').before(bench,quick);dlg.append(bankList);renderBank();document.body.append(dlg);
- const close=()=>{slot.after(quick,bench);bench.open=false;dlg.close();dlg.remove();exploreDialog=null;};dlg.querySelector('button').onclick=close;dlg.oncancel=e=>{e.preventDefault();close();};dlg.showModal();
-};
+// The bank lives in project settings, so it follows Undo and opening another project.
+let shownBank=null;const updateBeforeBank=update;update=function(){updateBeforeBank();if(shownBank!==bank.value){shownBank=bank.value;renderBank()}};
 function groupKey(p){return p.setId||p.id;}
 function editableGroups(){const map=new Map();for(const p of manualItems){const id=groupKey(p);if(!map.has(id))map.set(id,[]);map.get(id).push(p);}return [...map].map(([id,items])=>({id,items}));}
 function centre(items){const a=items[0];return {x:mod(a.x+items.reduce((n,p)=>n+RepeatLayout.delta(p.x,a.x,1),0)/items.length,1),y:mod(a.y+items.reduce((n,p)=>n+RepeatLayout.delta(p.y,a.y,1),0)/items.length,1)};}
@@ -83,6 +70,5 @@ check.onclick=()=>{
  dlg.querySelectorAll('input').forEach(i=>i.oninput=paint);dlg.querySelector('[data-save]').onclick=()=>output.toBlob(blob=>{close();download(blob,'Jago-repeat-check.png');});
  const close=()=>{dlg.close();dlg.remove();};dlg.querySelector('button').onclick=close;dlg.oncancel=e=>{e.preventDefault();close();};paint();dlg.showModal();
 };
-const css=document.createElement('style');css.textContent='.repeat-refresh-bar{display:flex;gap:8px;flex-wrap:wrap;padding:8px 12px;border-bottom:1px solid var(--line,#aaa)}.repeat-refresh-dialog{width:min(850px,94vw);max-height:88vh;overflow:auto;background:var(--panel,#f7f3e9);color:var(--text,#283e40);padding:24px;border:1px solid var(--line,#aaa);border-radius:8px}.repeat-refresh-dialog .close-dialog{float:right}.repeat-refresh-dialog input:not([type=checkbox]),.repeat-refresh-dialog select{max-width:170px}.repeat-direction-bank{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.repeat-direction-bank section{border:1px solid var(--line,#aaa);padding:10px;display:flex;gap:6px;flex-wrap:wrap}.repeat-direction-bank img{width:100%;height:110px;object-fit:contain}.repeat-direction-bank strong{width:100%}.repeat-motif-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;max-height:32vh;overflow:auto;margin:14px 0}.repeat-motif-list label{display:flex;align-items:center;gap:8px}.repeat-batch-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.repeat-batch-controls label{max-width:140px}.repeat-batch-controls input{width:80px}.repeat-inspection{background:repeating-conic-gradient(#8883 0 25%,transparent 0 50%) 0/16px 16px;margin:16px 0}.repeat-inspection canvas{width:100%;height:auto}.repeat-refresh-dialog [hidden]{display:none!important}.repeat-refresh-dialog #variationBench{border:0;padding:0}.repeat-refresh-dialog #variationBench>summary{display:none}';document.head.append(css);
-window.JagoRepeatRefresh={keep,directions,groups:editableGroups,transform:transformGroups,open:()=>explore.click(),check:()=>check.click()};
+window.JagoRepeatRefresh={keep,directions,groups:editableGroups,transform:transformGroups,thumb:repeatThumb,open:()=>openToolPanel('explore'),check:()=>check.click()};
 })();

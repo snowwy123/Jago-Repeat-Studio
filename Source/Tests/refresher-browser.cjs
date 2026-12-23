@@ -8,11 +8,11 @@ const url=p=>'file:///'+p.replaceAll('\\','/');
  const before=await p.evaluate(()=>({signature:liveSignature(),animate:$('animate').checked,phase:loopPhase}));
  await p.evaluate(()=>JagoRepeatVariations.compare());assert.equal(await p.locator('.repeat-variation-grid section').count(),6);await p.locator('.repeat-variation-dialog .close-dialog').click();
  assert.deepEqual(await p.evaluate(()=>({signature:liveSignature(),animate:$('animate').checked,phase:loopPhase})),before,'cancel preserves settings and playback');
- await p.locator('#repeatExplore').click();await p.locator('#repeatExploreFamily').selectOption('graphic');await p.locator('#compareVariations').click();await p.waitForFunction(()=>document.querySelectorAll('.repeat-variation-grid section').length===6);
- p.once('dialog',d=>d.accept('Warm geometry'));await p.getByRole('button',{name:'Keep direction…',exact:true}).first().click();await p.waitForFunction(()=>JagoRepeatRefresh.directions().length===1);
- await p.screenshot({path:path.join(out,'explore.png')});await p.locator('.repeat-variation-dialog .close-dialog').click();await p.getByRole('button',{name:'Close pattern exploration',exact:true}).click();
+ await p.locator('#repeatExplore').click();await p.locator('#exploreReach [data-related=false]').click();await p.locator('summary').filter({hasText:'Family and seed'}).click();await p.locator('#repeatExploreFamily').selectOption('graphic');await p.locator('#compareVariations').click();await p.waitForFunction(()=>document.querySelectorAll('.repeat-variation-grid section').length===6);
+ p.once('dialog',d=>d.accept('Warm geometry'));await p.getByRole('button',{name:'Save for later…',exact:true}).first().click();await p.waitForFunction(()=>JagoRepeatRefresh.directions().length===1);
+ await p.screenshot({path:path.join(out,'explore.png')});await p.locator('.repeat-variation-dialog .close-dialog').click();
  const document=await p.evaluate(()=>JagoSuite.adapter.captureDocument());await p.evaluate(data=>JagoSuite.adapter.restoreDocument(data),document);assert.equal(await p.evaluate(()=>JagoRepeatRefresh.directions()[0].name),'Warm geometry');
- await p.locator('#repeatBatchMotifs').click();await p.getByRole('button',{name:'Make arrangement editable',exact:true}).click();await p.getByRole('button',{name:'Select all',exact:true}).click();
+ await p.locator('#tasks [data-task=arrange]').click();await p.locator('#repeatBatchMotifs').click();await p.getByRole('button',{name:'Make arrangement editable',exact:true}).click();await p.getByRole('button',{name:'Select all',exact:true}).click();
  const original=await p.evaluate(()=>JSON.stringify(manualItems));await p.locator('[data-scale]').fill('125');await p.getByRole('button',{name:'Scale groups',exact:true}).click();
  assert.notEqual(await p.evaluate(()=>JSON.stringify(manualItems)),original);await p.getByRole('button',{name:'Close motif editor',exact:true}).click();await p.evaluate(()=>undoAction());assert.equal(await p.evaluate(()=>JSON.stringify(manualItems)),original,'group scale undo');
  const groupCheck=await p.evaluate(()=>{
@@ -22,7 +22,7 @@ const url=p=>'file:///'+p.replaceAll('\\','/');
  });assert.deepEqual(groupCheck,{unchanged:true,valid:true});
  assert.ok(await p.evaluate(()=>manualItems.every(item=>item.asset>=0&&assets[item.asset])),'freezing restored artwork retains live source references');
  const ink=await p.evaluate(()=>{const t=rasterTile(1),pixels=t.getContext('2d').getImageData(0,0,t.width,t.height).data;return pixels.some((v,i)=>i%4===0&&v>100);});assert.ok(ink,'edited pattern still contains coloured motif pixels');
- await p.locator('#repeatCheck').click();const download=Promise.all([p.waitForEvent('download'),p.getByRole('button',{name:'Save this proof PNG',exact:true}).click()]);await (await download)[0].saveAs(path.join(out,'proof.png'));await p.screenshot({path:path.join(out,'proof-ui.png')});await p.locator('#closeExport').click();
+ await p.locator('#tasks [data-task=check]').click();await p.locator('#repeatCheck').click();const download=Promise.all([p.waitForEvent('download'),p.getByRole('button',{name:'Save this proof PNG',exact:true}).click()]);await (await download)[0].saveAs(path.join(out,'proof.png'));await p.screenshot({path:path.join(out,'proof-ui.png')});await p.locator('#closeExport').click();
  await p.setViewportSize({width:800,height:700});await p.screenshot({path:path.join(out,'narrow.png')});assert.ok(await p.locator('#repeatExplore').isVisible());await p.setViewportSize({width:1450,height:950});
  // Real studio adapters: Wobble loop -> Repeat -> Material and World.
  const w=await browser.newPage();await w.goto(url(path.join(root,'Jago-Wobble-Studio/index.html')));await w.waitForFunction(()=>window.jagoAppReady);

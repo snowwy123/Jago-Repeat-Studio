@@ -19,3 +19,9 @@ With Playwright and Edge available, run node Source/Tests/canvas-authoring.cjs. 
 ## Group motion checks
 
 Run node --test Source/Tests/group-motion.test.cjs. With Playwright/Edge available, run Source/Tests/motion-browser.cjs and Source/Tests/export-checks.cjs with node. REPEAT_TEST_OUTPUT chooses an isolated evidence folder. Source/Native-probes/group-motion.js extends the native isolated probe. Media checks exercise actual PNG/GIF/video exports; browser codecs remain environment-dependent.
+
+## Interface
+
+`Source/Web/index.html` is the whole static page and `look.css` is its only stylesheet. Engine modules bind to its ids and do not build their own toolbars. `workspace.js` connects layout and framing behaviour, `palette.js` recolours SVG artwork, and `shell.js` runs tasks, the inspector, dials, Find and menus. Give a new control a place in `index.html`.
+
+With Playwright and Edge available, run `node Source/Tests/workspace-browser.cjs`. `JAGO_SHOTS` names an existing folder for screenshots. `Source/Native-probes/workspace.js` is the Windows equivalent.

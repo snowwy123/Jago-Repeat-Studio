@@ -1,10 +1,384 @@
-<!doctype html><html lang="en" data-theme="sketchbook"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Jago Repeat Studio</title><meta name="description" content="Create mixed artwork patterns, edit texture seams, and export seamless tiles or filled canvases."><link rel="icon" href="favicon.svg"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="jago.css"><link rel="stylesheet" href="ux.css"></head><body>
-<header><div class="brand"><svg class="studio-logo" aria-hidden="true" viewBox="0 0 64 64"><rect x="2" y="2" width="60" height="60" rx="12"/><path d="M14 14h36v36H14zM14 26h36M14 38h36M26 14v36M38 14v36"/></svg><span>Jago Repeat <small>STUDIO</small><span class="brand-tagline">Texture & pattern lab</span></span></div><div class="top-actions"><select id="theme" aria-label="Studio theme"><option value="sketchbook">Sketchbook</option><option value="dark">Charcoal</option><option value="paper">Paper</option><option value="plum">Plum</option><option value="candy">Candy</option></select><button id="loadProject">Open project</button><button id="saveProject">Save project</button><button class="primary" id="exportTop" hidden aria-hidden="true">Export artwork</button></div></header>
-<main><aside class="left"><div class="section-title">SOURCE LIBRARY <span id="count">0 assets</span></div><label class="drop" id="drop">＋<strong>Add your artwork</strong><small>Drop PNG, JPG, WebP or SVG files<br>Multiple files welcome</small><input id="upload" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" multiple hidden></label><div id="assets"></div><div class="section-title">QUICK START</div><button class="preset" data-preset="logo">↗ Angled logo repeat <small>Jago ink study</small></button><button class="preset" data-preset="texture">▦ Continuous texture <small>Offset & inspect the seams</small></button><button class="preset" data-preset="feed">≡ Scrolling strip <small>Stack artwork vertically</small></button><div class="tip">Your files are processed in your browser. Save a project to keep artwork and settings together.</div></aside>
-<section class="workspace"><div class="workspace-bar"><div class="tabs"><button data-view="repeat" class="active">Repeat preview</button><button data-view="tile">Tile editor</button><button data-view="canvas">Export canvas</button></div><div class="preview-tools"><button id="undoAction" title="Undo (Ctrl+Z)" aria-label="Undo">↶ Undo</button><button id="redoAction" title="Redo (Ctrl+Y / Ctrl+Shift+Z)" aria-label="Redo">↷ Redo</button><button id="fitView">Fit</button><button id="actualView">100%</button><label class="neighbour-toggle"><input id="showNeighbours" type="checkbox" checked> Neighbour tiles</label><button id="panView" aria-pressed="false" title="Pan the preview (H); Space or middle-drag also pans">Pan</button><select id="previewQuality" aria-label="Preview fidelity"><option value="2">High fidelity</option><option value="3">Ultra fidelity</option><option value="1">Standard</option><option value="pixel">Pixel accurate</option></select><button id="guides">Show tile edges</button></div></div><div class="stage" id="stage"><canvas id="preview"></canvas><div id="repeatInset" hidden><span>LIVE REPEAT</span><canvas id="miniRepeat"></canvas></div><div class="stage-label" id="stageLabel">LIVE REPEAT</div></div><div class="status"><span id="dimensions"></span><span id="message">Ready</span><label>Zoom <input id="zoom" type="range" min="10" max="800" value="75"><input id="zoomNumber" type="number" min="10" max="800" value="75" aria-label="Zoom percent"><output id="zoomVal">Fit</output></label></div><div class="bottom"><div><span class="eyebrow">THE REPEAT TABLE</span><p id="hint">Adjust the repeat, then export a seamless square or a filled canvas.</p></div><button id="halfOffset">Offset by half a tile</button></div></section>
-<aside class="right"><div class="section-title">REPEAT SETTINGS</div><label>Workflow<select id="mode"><option value="pattern">Artwork pattern</option><option value="texture">Continuous texture</option><option value="feed">Scrolling strip / data feed</option></select></label><div class="pair"><label>Tile width <input id="tw" type="number" min="64" max="4096" value="1024"></label><label>Tile height <input id="th" type="number" min="64" max="4096" value="1024"></label></div><button id="square">Make square</button><div id="patternControls"><label>Layout<select id="layout"><option value="grid">Straight grid</option><option value="brick">Half brick · alternate rows</option><option value="column">Half drop · alternate columns</option><option value="balanced">Smart scatter · balanced centres</option><option value="relaxed">Smart spacing · artwork edge gaps</option><option value="organic">Organic grid · controlled scatter</option><option value="hex">Hexagonal stagger</option><option value="diagonal">Diagonal weave</option><option value="diamond">Diamond rhythm</option><option value="scatter">Seeded scatter</option><option value="manual">Free composition</option><option value="mirror">Alternating mirror</option><option value="sets">Source sets · 1–4 copies per upload</option><option value="symmetryX">Mirror pairs · across tile</option><option value="symmetryY">Mirror pairs · down tile</option><option value="symmetryXY">Four-way mirror symmetry</option></select></label><div class="pair"><label>Columns<input id="cols" type="number" min="1" max="20" value="3"></label><label>Rows<input id="rows" type="number" min="1" max="20" value="3"></label></div><label>Artwork size <output data-for="size"></output><input id="size" type="range" min="5" max="200" value="75"></label><div class="pair"><label>Gap X (px)<input id="gapx" type="number" min="0" max="1000" value="20"></label><label>Gap Y (px)<input id="gapy" type="number" min="0" max="1000" value="20"></label></div><label>Rotation <output data-for="rotation"></output><input id="rotation" type="range" min="-180" max="180" value="-15"></label><label>Rotation variation <output data-for="rotJitter"></output><input id="rotJitter" type="range" min="0" max="180" value="0"></label><label>Position variation <output data-for="jitter"></output><input id="jitter" type="range" min="0" max="100" value="0"></label><label>Size variation <output data-for="sizeJitter"></output><input id="sizeJitter" type="range" min="0" max="90" value="0"></label><div class="pair"><label>Mix assets<select id="mix"><option value="cycle">In order</option><option value="random">Random</option></select></label><label>Seed<input id="seed" type="number" value="42" min="0" max="999999"></label></div><button id="shuffle">Shuffle arrangement</button><p class="help" id="layoutHelp"></p><p class="help" id="spacingStatus"></p><button id="freeze">Make this arrangement editable</button><button id="resetArrangement">Reset moved items</button><label class="check"><input id="avoidOverlap" type="checkbox" checked> Prevent artwork overlap</label><label>Clearance (px)<input id="clearance" type="number" min="0" max="300" value="12"></label><p class="help">Prevents overlaps in generated layouts using visible artwork bounds, rotation and wrapped neighbours. Crowded artwork is resized to fit; manual edits can still overlap.</p></div>
-<div id="feedControls" hidden><label>Direction<select id="direction"><option value="vertical">Vertical</option><option value="horizontal">Horizontal</option></select></label><label>Strip spacing (px)<input id="feedGap" type="number" min="0" max="1000" value="24"></label><label>Artwork sizing<select id="feedSizing"><option value="individual">Fit each artwork in its slot</option><option value="height">Match heights</option><option value="width">Match widths</option><option value="area">Similar visual size</option></select></label><label>Spacing<select id="feedSpacing"><option value="slots">Equal slots</option><option value="edges">Even artwork edge gaps</option></select></label><label>Fit<select id="feedFit"><option value="contain">Fit full artwork</option><option value="cover">Fill strip width (crop)</option></select></label><label>Feed text<textarea id="feedText" placeholder="Optional: one entry per line"></textarea></label><label>Text size<input id="fontSize" type="number" min="10" max="200" value="36"></label><label>Text colour<input id="textColor" type="color" value="#ffffff"></label><label><input id="animate" type="checkbox"> Preview scrolling</label><label>Scroll speed<input id="speed" type="range" min="5" max="150" value="30"></label></div>
-<div class="section-title">SELECTED ARTWORK</div><div id="selectionPanel"><p class="help">Open Tile editor and click an image. Drag to move; use the corner handle to resize and the top handle to rotate. Choose Linked / mirrored copies to keep related motifs together.</p><label>Edit target<select id="editTarget"><option value="instance">This occurrence</option><option value="set">This linked repeat set</option><option value="source">All copies of this source</option><option value="linked">Linked / mirrored copies</option></select></label><p class="help" id="linkedHelp" hidden>Linked copies share scale and follow the layout. Mirrored copies move in opposite directions and rotate oppositely across the mirror.</p><div id="selectedControls" hidden><div id="selectionName" class="selection-name"></div><div class="pair"><label>Centre X (px)<input id="itemX" type="number" step="1"></label><label>Centre Y (px)<input id="itemY" type="number" step="1"></label><label>Width (px)<input id="itemWidth" type="number" min="1" max="8192"></label><label>Rotation °<input id="itemRotation" type="number" step="1"></label></div><button id="resetSelected">Reset item</button><button id="duplicateItem">Duplicate</button><button id="deleteItem">Remove occurrence</button></div><button id="addItem">Add selected source to tile</button><button id="addRepeatSet">Add linked set from selected source</button><p class="help">Set the copy count and arrangement in the source library. Source sets layout uses those counts automatically.</p><label class="check"><input id="snap" type="checkbox"> Snap to grid</label><label>Snap step (px)<input id="snapStep" type="number" min="1" max="512" value="16"></label></div><div class="section-title">OFFSET & SURFACE</div><div class="pair"><label>Offset X (%)<input id="ox" type="number" min="-100" max="100" value="0"></label><label>Offset Y (%)<input id="oy" type="number" min="-100" max="100" value="0"></label></div><label>Background<input id="bg" type="color" value="#111111"></label><label class="check"><input id="transparent" type="checkbox"> Transparent background</label><div id="textureControls" hidden><label>Texture source<select id="textureSource"></select></label><label>Fit texture<select id="textureFit"><option value="cover">Fill tile (crop)</option><option value="stretch">Stretch to tile</option><option value="contain">Fit inside</option></select></label><label class="check"><input id="mirrorTexture" type="checkbox"> Mirror quadrants for matching edges</label><div class="section-title">WRAPPED SEAM EDITING</div><label>Tool<select id="tool"><option value="none">Inspect</option><option value="paint">Paint</option><option value="clone">Clone stamp (Alt-click source)</option><option value="erase">Erase to transparency</option></select></label><div class="pair"><label>Brush size<input id="brush" type="number" min="1" max="300" value="40"></label><label>Colour<input id="paintColor" type="color" value="#e6c381"></label></div><label>Brush opacity<input id="brushOpacity" type="range" min="1" max="100" value="100"></label><button id="undoPaint">Undo stroke</button><button id="resetPaint">Reset texture edits</button><p class="help">Use Tile editor. Offset brings outer seams into the centre. Painting wraps across every edge. Clone stamp: Alt-click a source, then drag to paint.</p></div>
-<div class="section-title">EXPORT</div><label>Output<select id="output"><option value="tile">Repeatable tile</option><option value="canvas">Filled canvas</option></select></label><label>Aspect ratio<select id="ratio"><option value="custom">Custom</option><option value="1:1">Square · 1:1</option><option value="16:9">Landscape · 16:9</option><option value="9:16">Portrait · 9:16</option><option value="4:3">Classic · 4:3</option><option value="3:2">Photo · 3:2</option><option value="21:9">Ultrawide · 21:9</option></select></label><div class="pair"><label>Width (px)<input id="ew" type="number" min="64" max="8192" value="1920"></label><label>Height (px)<input id="eh" type="number" min="64" max="8192" value="1080"></label></div><label>Format<select id="format"><option value="png">PNG · transparency</option><option value="jpeg">JPEG · flattened</option><option value="webp">WebP</option><option value="svg">SVG · vector artwork preserved</option></select></label><label>Export scale<select id="exportScale"><option value="1">1× · original size</option><option value="2">2× · double resolution</option><option value="4">4× · four times resolution</option><option value="custom">Custom multiplier</option></select></label><label id="customScaleLabel" hidden>Custom multiplier<input id="customScale" type="number" min="0.25" max="8" step="0.25" value="3"></label><label>Raster resizing<select id="resample"><option value="smooth">High quality smooth</option><option value="pixel">Nearest neighbour · pixel art</option></select></label><div id="exportSummary" class="export-summary"></div><button id="previewSize">Preview this canvas size</button><p class="help">Upscaling renders vectors at full resolution and resamples raster images. It does not generate new photographic detail.</p><label>Quality<input id="quality" type="range" min="10" max="100" value="95"></label><button class="primary wide" id="export">Download artwork</button><p class="help">Canvas exports repeat to fill and crop at the edges. Raster artwork stays raster inside SVG. Edited textures are embedded as PNG.</p></aside></main><dialog id="exportDialog"><button id="closeExport" class="close-dialog" aria-label="Close export preview">×</button><h2>Export ready</h2><p id="exportDescription"></p><a id="downloadLink" class="download-link">Download file</a><a id="openExportLink" target="_blank" rel="noopener">Open export</a><img id="exportImage" alt="Exported artwork preview"><p class="help">If your browser blocks a download, open the export and save it from there.</p></dialog><input type="file" id="projectFile" accept=".jagorepeat,.json" hidden><div id="toast" role="status"></div><script src="layout-engine.js"></script><script src="shape-spacing.js"></script><script src="variation-engine.js"></script><script src="app.js"></script><script src="studio.js"></script><script src="links.js"></script><script src="spacing-ui.js"></script><script src="workflow.js"></script><script src="canvas-compose.js"></script><script src="preview.js"></script><script src="ux.js"></script><script src="relation-guides.js"></script><script src="texture-stamps.js"></script><script src="strip-editor.js"></script><script src="animation-codecs.js"></script><script src="loop-animation.js"></script><script src="refinements.js"></script><script src="repeat-effects.js"></script><script src="group-tools.js"></script><script src="preview-performance.js"></script><script src="suite-bridge.js"></script><script src="suite-adapter.js"></script><script src="history.js"></script><script src="suite-round.js"></script><script src="variation-bench.js"></script><script src="focus-performance.js"></script><script src="proof-kit.js"></script><script src="study-previews.js"></script><script src="pattern-studies.js"></script><script src="new-document.js"></script><script src="refresher.js"></script><script src="canvas-authoring.js"></script><script src="group-motion-engine.js"></script><script src="group-motion-ui.js"></script><script src="motion-support.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jago Repeat Studio</title>
+<meta name="description" content="Create mixed artwork patterns, edit texture seams, and export seamless tiles or filled canvases.">
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="look.css">
+</head>
+<body data-task="arrange">
 
+<!-- Top bar. Shared suite actions collect in #appMenu; shell.js lifts Send to studio into #sendSlot. -->
+<div id="bar" role="banner">
+  <button id="benchBtn" popovertarget="appMenu" aria-haspopup="menu" title="Jago Repeat menu"><span class="craft">Repeat</span><svg class="i" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg></button>
+  <nav id="tasks" aria-label="Tasks">
+    <button data-task="arrange">Arrange</button>
+    <button data-task="colour">Colour</button>
+    <button data-task="motion">Motion</button>
+    <button data-task="explore" id="repeatExplore">Explore</button>
+    <button data-task="check">Check</button>
+  </nav>
+  <div class="bar-tools">
+    <button id="undoAction" class="sq" title="Undo (Ctrl+Z)" aria-label="Undo"><svg class="i" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+    <button id="redoAction" class="sq" title="Redo (Ctrl+Y)" aria-label="Redo"><svg class="i" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
+    <button id="findTool" class="sq" title="Find anything (Ctrl+K)" aria-label="Find anything"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg></button>
+    <button id="saveProject" class="flat" title="Save project (Ctrl+S)">Save</button>
+    <span id="sendSlot"></span>
+    <button id="exportTop" class="go">Export</button>
+  </div>
+</div>
 
+<div id="appMenu" class="menu" popover>
+  <header>
+    <div class="top-actions">
+      <button id="newProject">New…</button>
+      <button id="loadProject">Open project…</button>
+      <button class="narrow" data-press="saveProject">Save project</button>
+      <button class="narrow" data-press="sendToStudio">Send to a studio…</button>
+      <button id="patternStudies">Examples…</button>
+      <button id="helpBtn" aria-label="Help and shortcuts">Help and shortcuts</button>
+      <label>Appearance<select id="theme" aria-label="Application appearance"><option value="sketchbook">Sketchbook</option><option value="dark">Charcoal</option><option value="paper">Paper</option><option value="plum">Plum</option><option value="candy">Candy</option></select></label>
+    </div>
+  </header>
+</div>
+
+<aside id="rail" aria-label="Your artwork">
+  <div id="railChips"></div>
+  <label class="chip add" id="drop" title="Add artwork: PNG, JPG, WebP or SVG" tabindex="0" role="button" aria-label="Add artwork"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg><input id="upload" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" multiple hidden></label>
+</aside>
+
+<main id="stage">
+  <canvas id="preview"></canvas>
+  <div id="repeatInset" hidden><canvas id="miniRepeat"></canvas></div>
+  <div id="emptyStage" hidden><h2>Start with some artwork</h2><p>Drop pictures or SVGs here. Repeat arranges them into a tile that joins on every side.</p><div class="acts"><button id="emptyAdd" class="go">Add artwork</button><button id="emptyExamples" class="btn">Open an example</button></div></div>
+
+  <div id="selectionBar" class="pill" hidden>
+    <span id="repeatSelectionCount" role="status"></span>
+    <button data-select="group">Group</button><button data-select="ungroup">Ungroup</button><button data-select="duplicate">Duplicate</button><button data-select="delete">Delete</button>
+    <button popovertarget="arrangeMenu">Align <svg class="i s" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg></button>
+    <button data-select="clear" class="sq" aria-label="Clear selection" title="Clear selection (Esc)"><svg class="i s" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+  <div id="arrangeMenu" class="menu" popover>
+    <button data-select="alignX">Align vertical centres</button><button data-select="alignY">Align horizontal centres</button><button data-select="distributeX">Space across</button><button data-select="distributeY">Space down</button><button data-select="smaller">Smaller by 10%</button><button data-select="larger">Larger by 10%</button><button data-select="rotate">Rotate 15°</button><button data-select="all">Select all</button>
+  </div>
+
+  <div class="pill" id="viewPill">
+    <button id="zoomOut" class="sq" aria-label="Zoom out"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+    <button id="zoomVal" title="Fit the tile (0)"></button>
+    <button id="zoomIn" class="sq" aria-label="Zoom in"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+    <button id="tileFrame" aria-pressed="true" title="Show the tile frame and edit artwork (T)"><svg class="i" viewBox="0 0 24 24"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/></svg><span class="word">Tile</span></button>
+    <button id="viewBtn" popovertarget="viewMenu" title="View and guides"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span class="word">View</span></button>
+  </div>
+  <button id="surprise" title="Try another arrangement of your artwork (R)"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v5M12 16v5M3 12h5M16 12h5M6 6l3 3M15 15l3 3M18 6l-3 3M9 15l-3 3"/></svg><span class="word">Surprise me</span></button>
+
+  <div id="viewMenu" class="menu fields" popover>
+    <div class="seg" role="group" aria-label="Show"><button data-view="tile">Tile</button><button data-view="repeat">Repeat</button><button data-view="canvas">Output</button></div>
+    <label data-unit="%">Zoom<input id="zoomNumber" type="number" min="10" max="800" value="75" data-free></label><input id="zoom" type="range" min="10" max="800" value="75" hidden>
+    <div class="acts"><button id="fitView" class="btn">Fit</button><button id="actualView" class="btn">100%</button><button id="panView" class="btn" aria-pressed="false" title="Pan (H). Space or middle-drag also pans">Pan</button><button id="repeatFocusCanvas" class="btn" aria-pressed="false">Focus canvas</button></div>
+    <label>Drawing<select id="previewQuality" aria-label="Preview rendering" title="Preview only. Export resolution is set in Export"><option value="2">Smooth · sharp</option><option value="3">Smooth · extra sharp</option><option value="1">Smooth · fast</option><option value="pixel">Pixel art · crisp</option></select></label>
+    <label class="check"><input id="showNeighbours" type="checkbox" checked>Neighbouring tiles</label>
+    <label class="check"><input id="showEdges" type="checkbox">Every tile edge</label>
+    <label class="check"><input id="showRelations" type="checkbox" checked>Connections and mirror lines</label>
+    <label class="check"><input id="offsetGuides" type="checkbox" checked>Original joins when slid</label>
+  </div>
+
+  <div id="timeStrip" hidden>
+    <button id="tilePlay" aria-label="Play or pause" title="Play or pause (P)"></button>
+    <button id="restartRepeatMotion" class="sq" aria-label="Restart the loop" title="Restart"><svg class="i" viewBox="0 0 24 24"><path d="M6 5v14M19 5 9 12l10 7z"/></svg></button>
+    <input id="scrub" type="range" min="0" max="1" step="0.001" value="0" aria-label="Position in the loop"><span id="clock"></span>
+  </div>
+  <input id="animate" type="checkbox" hidden>
+</main>
+
+<aside id="panel" class="fields" aria-label="Settings">
+
+<!-- ARRANGE: whole pattern -->
+<section data-panel="arrange" data-ctx="pattern">
+  <h2>Arrange</h2>
+  <select id="mode" data-seg aria-label="Workflow"><option value="pattern" data-short="Pattern">Artwork pattern</option><option value="texture" data-short="Texture">Continuous texture</option><option value="feed" data-short="Strip">Scrolling strip / data feed</option></select>
+
+  <div id="patternControls">
+    <div class="grid" id="layoutPicks" role="group" aria-label="Layout"></div>
+    <button id="moreLayouts" class="link" aria-expanded="false"></button>
+    <select id="layout" hidden aria-label="Layout"><option value="grid">Straight grid</option><option value="brick">Half brick · alternate rows</option><option value="column">Half drop · alternate columns</option><option value="balanced">Smart scatter · balanced centres</option><option value="relaxed">Smart spacing · artwork edge gaps</option><option value="organic">Organic grid · controlled scatter</option><option value="hex">Hexagonal stagger</option><option value="diagonal">Diagonal weave</option><option value="diamond">Diamond rhythm</option><option value="scatter">Seeded scatter</option><option value="manual">Free composition</option><option value="mirror">Alternating mirror</option><option value="sets">Source sets · 1–4 copies per upload</option><option value="symmetryX">Mirror pairs · across tile</option><option value="symmetryY">Mirror pairs · down tile</option><option value="symmetryXY">Four-way mirror symmetry</option></select>
+    <p class="help" id="layoutHelp"></p>
+    <p class="help" id="mirrorWarning" role="status" hidden>Odd mirrored counts can break the rhythm at a join. Even columns and rows keep it continuous.</p>
+    <div id="generatedControls">
+      <label data-unit="%">Artwork size<input id="size" type="number" min="5" max="200" value="75"></label>
+      <div class="pair two"><label>Columns<input id="cols" type="number" min="1" max="20" value="3"></label><label>Rows<input id="rows" type="number" min="1" max="20" value="3"></label></div>
+      <label data-unit="°">Turn all<input id="rotation" type="number" min="-180" max="180" value="-15"></label>
+      <details><summary>Looseness</summary>
+        <label data-unit="%">Position<input id="jitter" type="number" min="0" max="100" value="0"></label>
+        <label data-unit="°">Angle<input id="rotJitter" type="number" min="0" max="180" value="0"></label>
+        <label data-unit="%">Size<input id="sizeJitter" type="number" min="0" max="90" value="0"></label>
+        <label>Mix artwork<select id="mix"><option value="cycle">In order</option><option value="random">Random</option></select></label>
+        <label>Seed<input id="seed" type="number" value="42" min="0" max="999999" data-free></label>
+        <label class="check"><input id="independentSeeds" type="checkbox">Separate seeds</label>
+        <div id="seedControls"><label>Artwork order<input id="mixSeed" type="number" min="0" max="999999" value="42" data-free></label><label>Sizes<input id="sizeSeed" type="number" min="0" max="999999" value="43" data-free></label><label>Angles<input id="angleSeed" type="number" min="0" max="999999" value="44" data-free></label></div>
+        <div class="acts"><button id="shuffle" class="btn">Shuffle</button><button id="resetVariation" class="btn">Reset looseness</button></div>
+      </details>
+      <details><summary>Spacing and overlap</summary>
+        <div class="pair"><label data-unit="px">Gap across<input id="gapx" type="number" min="0" max="1000" value="20" data-soft="0,200"></label><label data-unit="px">Gap down<input id="gapy" type="number" min="0" max="1000" value="20" data-soft="0,200"></label></div>
+        <label class="check"><input id="avoidOverlap" type="checkbox" checked>Keep artwork apart</label>
+        <label data-unit="px">Clearance<input id="clearance" type="number" min="0" max="300" value="12" data-soft="0,120"></label>
+        <p class="help" id="spacingStatus"></p>
+      </details>
+    </div>
+  </div>
+
+  <div id="feedControls" hidden>
+    <label>Direction<select id="direction"><option value="vertical">Vertical</option><option value="horizontal">Horizontal</option></select></label>
+    <label data-unit="%">Artwork size<input id="feedSize" type="number" min="10" max="200" value="80"></label>
+    <label data-unit="px">Gap<input id="feedGap" type="number" min="0" max="1000" value="24" data-soft="0,300"></label>
+    <label class="check"><input id="feedAutoLength" type="checkbox" checked>Fit length to artwork</label>
+    <p class="help" id="stripHelp"></p>
+    <label class="tall">Text, one entry per line<textarea id="feedText" placeholder="Optional"></textarea></label>
+    <label data-unit="px">Text size<input id="fontSize" type="number" min="10" max="200" value="36"></label>
+    <label>Text colour<input id="textColor" type="color" value="#ffffff"></label>
+    <details><summary>Fit and matching</summary>
+      <label>Match sizes<select id="feedSizing"><option value="individual">Fit each artwork</option><option value="height">Match heights</option><option value="width">Match widths</option><option value="area">Similar visual size</option></select></label>
+      <label>Spacing<select id="feedSpacing"><option value="slots">Equal slots</option><option value="edges" selected>Exact artwork gaps</option></select></label>
+      <label>Fit<select id="feedFit"><option value="contain">Whole artwork</option><option value="cover">Fill width (crop)</option></select></label>
+    </details>
+  </div>
+
+  <div id="textureControls" hidden>
+    <label>Artwork<select id="textureSource"></select></label>
+    <label>Fit<select id="textureFit"><option value="cover">Fill tile (crop)</option><option value="stretch">Stretch to tile</option><option value="contain">Fit inside</option></select></label>
+    <label class="check"><input id="mirrorTexture" type="checkbox">Mirror quarters to match edges</label>
+    <h3>Repair the joins</h3>
+    <div class="acts"><button id="inspectSeams" class="btn" title="Slides the joins into the middle of the tile">Reveal joins</button><button id="textureOriginal" class="btn">Original</button><button id="checkTexture" class="btn">See repeat</button></div>
+    <div id="textureToolbar" role="group" aria-label="Texture tools"></div>
+    <select id="tool" hidden aria-label="Texture tool"><option value="none">Inspect</option><option value="paint">Paint</option><option value="clone">Clone stamp (Alt-click source)</option><option value="erase">Erase to transparency</option><option value="stamp">Place shape / text / artwork</option></select>
+    <div id="textureToolSettings">
+      <div id="stampControls" hidden>
+        <label>Mark<select id="stampType"><option value="circle">Circle / ellipse</option><option value="rectangle">Rectangle</option><option value="triangle">Triangle</option><option value="diamond">Diamond</option><option value="star">Star</option><option value="text">Text</option><option value="artwork">Uploaded artwork</option></select></label>
+        <label id="stampTextLabel" class="tall" hidden>Text<textarea id="stampText" maxlength="300">YOUR TEXT</textarea></label>
+        <label id="stampFontLabel" data-unit="px" hidden>Text size<input id="stampFont" type="number" min="8" max="512" value="64"></label>
+        <label id="stampSourceLabel" hidden>Artwork<select id="stampSource"></select></label>
+        <div class="pair two"><label data-unit="px">Width<input id="stampWidth" type="number" min="4" max="2048" value="180" data-soft="4,1024"></label><label data-unit="px">Height<input id="stampHeight" type="number" min="4" max="2048" value="180" data-soft="4,1024"></label></div>
+        <label data-unit="°">Angle<input id="stampAngle" type="number" min="-180" max="180" value="0"></label>
+      </div>
+      <label data-unit="px">Brush size<input id="brush" type="number" min="1" max="300" value="40"></label>
+      <label>Colour<input id="paintColor" type="color" value="#e6c381"></label>
+      <label data-unit="%">Opacity<input id="brushOpacity" type="number" min="1" max="100" value="100"></label>
+      <p class="help" id="repairHint"></p>
+    </div>
+    <div class="acts"><button id="undoPaint" class="btn">Undo stroke</button><button id="resetPaint" class="btn">Reset repairs</button></div>
+  </div>
+
+  <details id="tileDetails"><summary>Tile</summary>
+    <div class="pair"><label data-unit="px">Tile width<input id="tw" type="number" min="64" max="4096" value="1024" data-soft="64,2048"></label><label data-unit="px">Tile height<input id="th" type="number" min="64" max="4096" value="1024" data-soft="64,2048"></label></div>
+    <label>Slide the tile<select id="boundaryView"><option value="normal">Original position</option><option value="x">Side joins to the middle</option><option value="y">Top join to the middle</option><option value="quarters">All four corners meet</option><option value="custom">Custom</option></select></label>
+    <div class="pair"><label data-unit="%">Slide across<input id="ox" type="number" min="-100" max="100" value="0"></label><label data-unit="%">Slide down<input id="oy" type="number" min="-100" max="100" value="0"></label></div>
+    <div class="acts"><button id="square" class="btn">Make square</button><button id="paintTile" class="btn">Paint on this tile…</button><button id="surfaceWorkshop" class="btn">Repair tile edges…</button></div>
+  </details>
+  <div class="acts" id="handActions"><button id="repeatCanvasEdit" class="btn">Edit by hand</button><button id="addItem" class="btn">Add a motif</button><button id="repeatBatchMotifs" class="btn">Edit several…</button><button id="resetArrangement" class="btn">Undo all moves</button><button id="freeClear" class="btn">Clear tile</button></div>
+</section>
+
+<!-- ARRANGE: one artwork -->
+<section data-panel="arrange" data-ctx="artwork" hidden>
+  <button class="back" data-back><svg class="i s" viewBox="0 0 24 24"><path d="m14 7-5 5 5 5"/></svg>Whole pattern</button>
+  <div id="assets"></div>
+  <div class="acts"><button id="addRepeatSet" class="btn">Add its groups to the tile</button></div>
+</section>
+
+<!-- ARRANGE: one motif -->
+<section data-panel="arrange" data-ctx="motif" hidden>
+  <button class="back" data-back><svg class="i s" viewBox="0 0 24 24"><path d="m14 7-5 5 5 5"/></svg>Whole pattern</button>
+  <div id="selectionPanel">
+    <h2 id="selectionName">Motif</h2>
+    <div id="selectedControls" hidden>
+      <label data-unit="px">Width<input id="itemWidth" type="number" min="1" max="8192" data-soft="1,1024"></label>
+      <label data-unit="°">Rotation<input id="itemRotation" type="number" step="1" data-soft="-180,180"></label>
+      <div class="pair"><label data-unit="px">Centre across<input id="itemX" type="number" step="1" data-free></label><label data-unit="px">Centre down<input id="itemY" type="number" step="1" data-free></label></div>
+      <label id="groupScopeLabel">Change<select id="groupScope"><option value="set">This group</option><option value="linked">Every group of this artwork</option><option value="instance">One partner only</option></select></label>
+      <select id="editTarget" hidden aria-label="Edit target"><option value="instance">This occurrence</option><option value="set" selected>This linked repeat set</option><option value="source">All copies of this source</option><option value="linked">Linked / mirrored copies</option></select>
+      <p class="help" id="linkedHelp" hidden></p>
+      <div class="acts"><button id="duplicateItem" class="btn">Duplicate</button><button id="resetSelected" class="btn">Reset</button><button id="deleteItem" class="btn">Remove</button></div>
+      <div id="stripOrderControls" class="acts" hidden><button id="stripEarlier" class="btn">Move earlier</button><button id="stripLater" class="btn">Move later</button></div>
+    </div>
+    <h3>Placing</h3>
+    <label id="copyPickerLabel">Go to<select id="copyPicker"></select></label>
+    <label class="check"><input id="snap" type="checkbox">Snap to grid</label>
+    <label data-unit="px" id="snapStepLabel">Snap step<input id="snapStep" type="number" min="1" max="512" value="16" data-soft="1,128"></label>
+    <div class="acts"><button id="motifArtwork" class="btn">Edit this artwork</button><button id="motifMotion" class="btn">Animate…</button></div>
+  </div>
+</section>
+
+<!-- COLOUR -->
+<section data-panel="colour" hidden>
+  <h2>Colour</h2>
+  <div class="inks" id="inks"></div>
+  <p class="help" id="inkHelp"></p>
+  <div id="inkTools">
+    <h3>Colourways</h3>
+    <div id="myWays"></div>
+    <div id="ways"></div>
+    <div class="acts"><button id="makeWay" class="btn">Make your own…</button><button id="shuffleInks" class="btn">Shuffle inks</button></div>
+  </div>
+  <h3>Background</h3>
+  <label>Colour<input id="bg" type="color" value="#111111"></label>
+  <label class="check"><input id="transparent" type="checkbox">Transparent</label>
+  <label>Key colour<select id="keyColour" aria-label="Chroma key background"><option value="custom">None</option><option value="#00ff00">Green screen</option><option value="#0000ff">Blue screen</option><option value="#ff00ff">Magenta screen</option></select></label>
+</section>
+
+<!-- MOTION -->
+<section data-panel="motion" hidden>
+  <h2>Motion</h2>
+  <div id="animationPanel">
+    <div id="loopMotionBox"><div class="grid" id="motionPicks" role="group" aria-label="Pattern motion"></div>
+    <select id="loopMotion" hidden aria-label="Pattern motion"><option value="none">None · keep artwork still</option><option value="left" selected>Scroll left</option><option value="right">Scroll right</option><option value="up">Scroll up</option><option value="down">Scroll down</option><option value="diagonal">Diagonal drift</option><option value="turn">Turn artwork</option><option value="pulse">Breathe artwork</option></select></div>
+    <label id="feedMotionLabel">Scroll<select id="feedMotion"><option value="forward">Up</option><option value="reverse">Down</option><option value="none">Keep still</option></select></label>
+    <label id="breatheControl" data-unit="%">Depth<input id="breatheAmount" type="number" min="0" max="90" value="30"></label>
+    <div id="turnControls"><label>Turn<select id="turnStyle"><option value="spin">Full turn</option><option value="rock">Rock back and forth</option></select></label><label id="turnAmountLabel" data-unit="°">Rock angle<input id="turnAmount" type="number" min="0" max="180" value="25"></label></div>
+    <label data-unit="s">Loop length<input id="loopSeconds" type="number" min="1" max="30" value="4" step="0.5"></label>
+    <label id="speedLabel" data-unit="px/s">Speed<input id="speed" type="number" min="1" max="2000" value="30"></label>
+    <details><summary>Timing</summary><label data-unit="fps">Frame rate<input id="loopFPS" type="number" min="6" max="60" value="24"></label><label data-unit="×">Repeats per loop<input id="loopCycles" type="number" min="1" max="4" value="1"></label></details>
+    <h3>Each motif</h3>
+    <p class="help" id="groupMotionSummary" role="status"></p>
+    <div class="acts"><button id="repeatAnimateGroups" class="btn">Animate motifs…</button><button id="fitAllRepeatSources" class="btn" hidden>Fit animated artwork to this loop</button></div>
+    <p class="help" id="motionSourceHint"></p>
+  </div>
+  <div id="effectsPanel">
+    <h3>Distortion</h3>
+    <select id="repeatEffect" data-seg aria-label="Distortion"><option value="none" data-short="None">None</option><option value="wave" data-short="Wave">Wave displacement</option><option value="ripple" data-short="Ripple">Ripple rings</option><option value="lens" data-short="Lens">Repeating fisheye lens</option></select>
+    <div id="effectSettings">
+      <label data-unit="%">Strength<input id="effectStrength" type="number" min="0" max="20" step="0.5" value="5"></label>
+      <label>Waves<input id="effectFrequency" type="number" min="1" max="8" value="2" step="1"></label>
+      <div class="pair"><label data-unit="%">Centre across<input id="effectX" type="number" min="0" max="100" value="50"></label><label data-unit="%">Centre down<input id="effectY" type="number" min="0" max="100" value="50"></label></div>
+      <label class="check"><input id="animateEffect" type="checkbox">Move through the loop</label>
+      <p class="help">SVG exports become pixels while a distortion is on.</p>
+      <div class="acts"><button id="resetEffect" class="btn">Remove distortion</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPLORE -->
+<section data-panel="explore" hidden>
+  <h2>Explore</h2>
+  <div class="seg" id="exploreReach" role="group" aria-label="How different"><button data-related="true" aria-pressed="true">Stay close</button><button data-related="false" aria-pressed="false">Go further</button></div>
+  <div class="grid two" id="exploreGrid"></div>
+  <div class="acts"><button id="exploreMore" class="btn">Six more</button><button id="compareVariations" class="btn">Compare large…</button></div>
+  <div id="variationBench">
+    <h3>Keep the same</h3>
+    <div id="variationLocks" class="tags"></div>
+    <details><summary>Family and seed</summary>
+      <label id="familyLabel">Family<select id="repeatExploreFamily"><option value="any">Any</option><option value="ordered">Ordered repeats</option><option value="flowing">Flowing arrangements</option><option value="graphic">Graphic geometry</option></select></label>
+      <label>Variation seed<input id="variationSeed" type="number" min="0" max="999999" value="42" data-free></label>
+    </details>
+  </div>
+  <h3>Saved directions</h3>
+  <div id="directionBank"></div>
+  <div class="acts"><button id="keepCurrent" class="btn">Keep this one…</button></div>
+  <h3>Start from</h3>
+  <div class="acts"><button class="btn" id="exploreStudies">Examples…</button><button class="btn" data-preset="logo">Angled logo</button><button class="btn" data-preset="texture">Continuous texture</button><button class="btn" data-preset="feed">Scrolling strip</button><button id="openPatternRecipe" class="btn">Open recipe…</button><button id="savePatternRecipe" class="btn">Save recipe…</button></div>
+</section>
+
+<!-- CHECK -->
+<section data-panel="check" hidden>
+  <h2>Check</h2>
+  <div class="grid two" id="checkPicks" role="group" aria-label="Way of looking"></div>
+  <p class="help" id="checkText"></p>
+  <p class="help" id="edgeScore"></p>
+  <h3>Proofs</h3>
+  <div class="acts"><button id="repeatCheck" class="btn">Inspect closely…</button><button id="repeatProofKit" class="btn">Nine-tile proof and kit…</button><button id="repeatPhysicalScale" class="btn">Print size…</button></div>
+</section>
+
+<!-- EXPORT -->
+<section data-panel="export" hidden>
+  <h2>Export</h2>
+  <select id="output" data-seg aria-label="Output"><option value="tile" data-short="Tile">Repeatable tile</option><option value="canvas" data-short="Filled canvas">Filled canvas</option></select>
+  <div id="canvasFramingControls">
+    <label>Shape<select id="ratio"><option value="custom">Custom</option><option value="1:1">Square · 1:1</option><option value="16:9">Landscape · 16:9</option><option value="9:16">Portrait · 9:16</option><option value="4:3">Classic · 4:3</option><option value="3:2">Photo · 3:2</option><option value="21:9">Ultrawide · 21:9</option></select></label>
+    <div class="pair two"><label data-unit="px">Width<input id="ew" type="number" min="64" max="8192" value="1920" data-soft="64,4096"></label><label data-unit="px">Height<input id="eh" type="number" min="64" max="8192" value="1080" data-soft="64,4096"></label></div>
+    <label data-unit="%">Pattern size<input id="canvasScale" type="number" min="5" max="2000" value="100" step="5" data-soft="5,500"></label>
+    <label data-unit="°">Pattern angle<input id="canvasAngle" type="number" min="-180" max="180" value="0" step="1"></label>
+    <details><summary>Position and framing</summary>
+      <div class="pair"><label data-unit="%">Shift across<input id="canvasX" type="number" min="-300" max="300" value="0" step="1" data-soft="-100,100"></label><label data-unit="%">Shift down<input id="canvasY" type="number" min="-300" max="300" value="0" step="1" data-soft="-100,100"></label></div>
+      <label>Fill with<select id="canvasStyle"><option value="repeat">The repeat</option><option value="single">One artwork</option></select></label>
+      <label id="canvasSourceLabel" hidden>Artwork<select id="canvasSource"></select></label>
+      <div class="acts"><button id="cropCanvas" class="btn">Oversized crop</button><button id="resetCanvas" class="btn">Reset framing</button></div>
+    </details>
+  </div>
+  <h3>File</h3>
+  <label>Format<select id="format"><option value="png">PNG · transparency</option><option value="jpeg">JPEG · flattened</option><option value="webp">WebP</option><option value="svg">SVG · vector artwork preserved</option><option value="gif">Animated GIF</option><option value="mp4">MP4 video · opaque</option><option value="webm">WebM video · opaque</option><option value="alphawebm">WebM alpha · check encoder</option><option value="frames">PNG frame sequence · full alpha</option></select></label>
+  <label>Resolution<select id="exportScale"><option value="1">1× · original size</option><option value="2">2× · double</option><option value="4">4× · four times</option><option value="custom">Custom</option></select></label>
+  <label id="customScaleLabel" data-unit="×" hidden>Multiplier<input id="customScale" type="number" min="0.25" max="8" step="0.25" value="3"></label>
+  <label data-unit="%" id="qualityLabel">Quality<input id="quality" type="number" min="10" max="100" value="95"></label>
+  <label>Resizing<select id="resample"><option value="smooth">Smooth</option><option value="pixel">Pixel art</option></select></label>
+  <p id="animationSummary" class="help" hidden></p>
+  <div class="ship"><div id="exportSummary"></div><button class="go" id="export">Download artwork</button><button id="cancelAnimation" class="btn" hidden>Cancel export</button></div>
+  <div class="acts"><button class="btn" id="exportProofKit">Pattern kit…</button></div>
+</section>
+</aside>
+
+<dialog id="finder" aria-label="Find anything"><input id="finderQuery" placeholder="What do you want to do?" aria-label="Find an action or setting" autocomplete="off"><div id="finderResults"></div></dialog>
+
+<dialog id="exportDialog"><button id="closeExport" class="close-dialog" aria-label="Close export preview">×</button><h2>Export ready</h2><p id="exportDescription"></p><a id="downloadLink" class="download-link">Download file</a><a id="openExportLink" target="_blank" rel="noopener">Open export</a><img id="exportImage" alt="Exported artwork preview"><video id="exportVideo" controls loop muted hidden></video><p>If your browser blocks a download, open the export and save it from there.</p></dialog>
+
+<dialog id="helpDialog"><button class="close-dialog" id="closeHelp" aria-label="Close help">×</button>
+  <h2>A little artwork. An endless repeat.</h2>
+  <p>Add PNG, JPG, WebP or SVG artwork, build a pattern, and check it at every edge. Everything stays on this device.</p>
+  <h3>Find your way</h3>
+  <p>The tabs follow the work: <b>Arrange</b>, <b>Colour</b>, <b>Motion</b>, <b>Explore</b>, <b>Check</b>. The panel on the right follows what you select: the whole pattern, one artwork from the left rail, or one motif on the canvas. Press <kbd>Ctrl K</kbd> to find any tool or setting by name.</p>
+  <h3>Pattern, texture or strip</h3>
+  <p><b>Pattern</b> repeats your artwork in a layout. Drag any motif to move it, use its corner to resize and its top handle to turn. Drag the tile’s corner or sides to change its size. <b>Edit by hand</b> turns a layout into motifs you can group, align, duplicate and delete. Pieces that cross an edge always belong to the same motif.</p>
+  <p><b>Texture</b> makes one image continuous. Reveal joins, then clone, paint, erase or add marks over them. Strokes wrap around every edge. Alt-click sets the clone sample.</p>
+  <p><b>Strip</b> scrolls artwork and text in one direction. Drag along the strip to reorder, across it to align. The gap includes the join between last and first.</p>
+  <h3>Groups and mirrors</h3>
+  <p>The Counted layout uses a set number of groups from each artwork, such as three leaves and one flower. A group can include mirrored partners, which move together. Choose what a change applies to under a selected motif.</p>
+  <h3>Motion and distortion</h3>
+  <p>Scroll, turn or breathe the whole pattern, or animate motifs separately. Loops always reconnect with their first frame. Distortions wrap at the tile edges and can be removed at any time.</p>
+  <h3>Export</h3>
+  <p><b>Tile</b> saves the repeating tile. <b>Filled canvas</b> fills a poster, wallpaper or video frame. PNG, WebP and PNG sequences keep transparency; GIF edges are hard; MP4 and ordinary WebM use the background colour. Key colours help when you need to remove a background in a video editor. Raising resolution redraws vectors sharply; pixel images are resampled.</p>
+  <h3>Shortcuts</h3>
+  <div class="shortcut-grid"><span>Find anything</span><kbd>Ctrl K</kbd><span>Undo / redo</span><kbd>Ctrl Z / Ctrl Shift Z</kbd><span>Save project</span><kbd>Ctrl S</kbd><span>Tile frame</span><kbd>T</kbd><span>Surprise me</span><kbd>R</kbd><span>Play or pause</span><kbd>P</kbd><span>Fit / 100%</span><kbd>0 / 1</kbd><span>Pan</span><kbd>Space + drag</kbd><span>Zoom</span><kbd>Mouse wheel</kbd><span>Nudge a motif</span><kbd>Arrows, Shift for 10 px</kbd><span>Select several (by hand)</span><kbd>Drag empty space, Shift-click</kbd><span>Duplicate / group / delete</span><kbd>Ctrl D / Ctrl G / Delete</kbd></div>
+  <h3>About</h3>
+  <p>Projects save as <b>.jagorepeat</b>. All studio tools are free and open source under the MIT License. Created by Cameron Jago Lis Illustrates.</p>
+  <p><a href="https://cameronjagolis.co.uk/" target="_blank" rel="noopener">Illustration website</a> <a href="https://ko-fi.com/cameronillustrates" target="_blank" rel="noopener">Buy me a cuppa</a></p>
+</dialog>
+
+<input type="file" id="projectFile" accept=".jagorepeat,.json" hidden>
+<div id="toast" role="status"></div>
+<script src="layout-engine.js"></script>
+<script src="shape-spacing.js"></script>
+<script src="variation-engine.js"></script>
+<script src="app.js"></script>
+<script src="studio.js"></script>
+<script src="links.js"></script>
+<script src="spacing-ui.js"></script>
+<script src="workflow.js"></script>
+<script src="canvas-compose.js"></script>
+<script src="preview.js"></script>
+<script src="workspace.js"></script>
+<script src="relation-guides.js"></script>
+<script src="texture-stamps.js"></script>
+<script src="strip-editor.js"></script>
+<script src="animation-codecs.js"></script>
+<script src="loop-animation.js"></script>
+<script src="refinements.js"></script>
+<script src="repeat-effects.js"></script>
+<script src="group-tools.js"></script>
+<script src="preview-performance.js"></script>
+<script src="suite-bridge.js"></script>
+<script src="suite-adapter.js"></script>
+<script src="history.js"></script>
+<script src="suite-round.js"></script>
+<script src="variation-bench.js"></script>
+<script src="focus-performance.js"></script>
+<script src="proof-kit.js"></script>
+<script src="study-previews.js"></script>
+<script src="pattern-studies.js"></script>
+<script src="new-document.js"></script>
+<script src="refresher.js"></script>
+<script src="canvas-authoring.js"></script>
+<script src="group-motion-engine.js"></script>
+<script src="group-motion-ui.js"></script>
+<script src="motion-support.js"></script>
+<script src="palette.js"></script>
+<script src="shell.js"></script>
+</body>
+</html>

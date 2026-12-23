@@ -13,4 +13,3 @@ for(const id of ['feedSizing','feedSpacing'])$(id).oninput=update;
 $('showNeighbours').oninput=()=>draw();
 
 const textureDown=$('preview').onpointerdown;$('preview').onpointerdown=e=>{if($('mode').value==='texture'&&$('showNeighbours').checked){const oldPoint=point;point=function(event){const p=oldPoint(event);return p?{x:mod(p.x,n('tw')),y:mod(p.y,n('th'))}:p};try{textureDown(e)}finally{point=oldPoint}}else textureDown(e)};
-$('exportTop').onclick=()=>{const panel=$('output').closest('aside');panel.scrollTop=$('output').offsetTop-panel.offsetTop-40;$('output').focus();toast('Choose tile or canvas, dimensions and export scale below')};
