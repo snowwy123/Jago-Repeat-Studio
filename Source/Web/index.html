@@ -284,6 +284,8 @@
   <div class="grid two" id="checkPicks" role="group" aria-label="Way of looking"></div>
   <p class="help" id="checkText"></p>
   <p class="help" id="edgeScore"></p>
+  <h3>On things</h3>
+  <div class="grid two" id="thingPicks" role="group" aria-label="See it on things"></div>
   <h3>Proofs</h3>
   <div class="acts"><button id="repeatCheck" class="btn">Inspect closely…</button><button id="repeatProofKit" class="btn">Nine-tile proof and kit…</button><button id="repeatPhysicalScale" class="btn">Print size…</button></div>
 </section>
@@ -312,7 +314,7 @@
   <label>Resizing<select id="resample"><option value="smooth">Smooth</option><option value="pixel">Pixel art</option></select></label>
   <p id="animationSummary" class="help" hidden></p>
   <div class="ship"><div id="exportSummary"></div><button class="go" id="export">Download artwork</button><button id="cancelAnimation" class="btn" hidden>Cancel export</button></div>
-  <div class="acts"><button class="btn" id="exportProofKit">Pattern kit…</button></div>
+  <div class="acts"><button class="btn" id="printPlates">Print plates…</button><button class="btn" id="exportProofKit">Pattern kit…</button></div>
 </section>
 </aside>
 
@@ -327,6 +329,10 @@
   <p><b>Pattern</b> repeats your artwork in a layout. Drag any motif to move it, use its corner to resize and its top handle to turn. Drag the tile’s corner or sides to change its size. <b>Edit by hand</b> turns a layout into motifs you can group, align, duplicate and delete. Pieces that cross an edge always belong to the same motif.</p>
   <p><b>Texture</b> makes one image continuous. Reveal joins, then clone, paint, erase or add marks over them. Strokes wrap around every edge. Alt-click sets the clone sample.</p>
   <p><b>Strip</b> scrolls artwork and text in one direction. Drag along the strip to reorder, across it to align. The gap includes the join between last and first.</p>
+  <h3>Symmetry and kaleidoscope</h3>
+  <p><b>Symmetry</b> holds all seventeen ways a flat pattern can repeat. Place artwork once, then drag, size or turn any copy and every copy follows. <b>Kaleidoscope</b> looks at your picture through one mirrored piece, so any photo or drawing becomes a continuous pattern.</p>
+  <h3>On things, and in print</h3>
+  <p><b>Check</b> shows the pattern on a cushion, a wall, a mug and more. <b>Print plates</b> in Export splits it into one black plate for each ink.</p>
   <h3>Groups and mirrors</h3>
   <p>The Counted layout uses a set number of groups from each artwork, such as three leaves and one flower. A group can include mirrored partners, which move together. Choose what a change applies to under a selected motif.</p>
   <h3>Motion and distortion</h3>
@@ -345,6 +351,7 @@
 <script src="layout-engine.js"></script>
 <script src="shape-spacing.js"></script>
 <script src="variation-engine.js"></script>
+<script src="symmetry-engine.js"></script>
 <script src="app.js"></script>
 <script src="studio.js"></script>
 <script src="links.js"></script>
@@ -378,7 +385,11 @@
 <script src="group-motion-ui.js"></script>
 <script src="motion-support.js"></script>
 <script src="look.js"></script>
+<script src="symmetry.js"></script>
 <script src="palette.js"></script>
+<script src="plate-engine.js"></script>
+<script src="plates.js"></script>
+<script src="things.js"></script>
 <script src="shell.js"></script>
 </body>
 </html>

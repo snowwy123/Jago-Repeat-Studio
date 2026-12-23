@@ -25,3 +25,9 @@ Run node --test Source/Tests/group-motion.test.cjs. With Playwright/Edge availab
 `Source/Web/index.html` is the whole static page and `look.css` is its only stylesheet. Engine modules bind to its ids and do not build their own toolbars. `workspace.js` connects layout and framing behaviour, `palette.js` recolours SVG artwork, and `shell.js` runs tasks, the inspector, dials, Find and menus. Give a new control a place in `index.html`.
 
 With Playwright and Edge available, run `node Source/Tests/workspace-browser.cjs`. `JAGO_SHOTS` names an existing folder for screenshots. `Source/Native-probes/workspace.js` is the Windows equivalent.
+
+## Symmetry, things and plates
+
+`symmetry-engine.js` holds the seventeen wallpaper groups as plain data: the moves that fill one cell, and the smallest patch whose copies cover the plane once. `node --test Source/Tests/symmetry.test.cjs` proves both for every group. `symmetry.js` is the Symmetry layout: a placement there is a copy of one position stored on the artwork (`symX`, `symY`, as fractions of a cell), so dragging any copy goes back through its move. Square and triangular groups decide the tile height. Kaleidoscope clips the artwork to the patch and gives each placement that piece as `img`.
+
+`things.js` draws the objects in Check from their shapes; add one by giving it a name, a pattern size and a `draw`. `plate-engine.js` reads each pixel as one ink or the soft edge between two. Run `node Source/Tests/symmetry-browser.cjs` after changing any of them.

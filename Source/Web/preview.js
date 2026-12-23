@@ -6,7 +6,7 @@ function paintLogicalTile(ctx,ps=placements()){
   const w=n('tw'),h=n('th');ctx.save();ctx.beginPath();ctx.rect(0,0,w,h);ctx.clip();
   if(!$('transparent').checked){ctx.fillStyle=$('bg').value;ctx.fillRect(0,0,w,h)}
   if($('mode').value==='texture'){const t=getTexture();if(t){const ox=mod(Math.round(n('ox')*w/100),w),oy=mod(Math.round(n('oy')*h/100),h);for(let x=-1;x<=0;x++)for(let y=-1;y<=0;y++)ctx.drawImage(t,ox+x*w,oy+y*h)}}
-  else for(const p of ps)wrappedCopies(p,(x,y)=>{ctx.save();if(p.clip){ctx.beginPath();ctx.rect(p.clip.x,p.clip.y,p.clip.w,p.clip.h);ctx.clip()}ctx.translate(x,y);if(p.text){ctx.fillStyle=$('textColor').value;ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=`600 ${n('fontSize')}px sans-serif`;ctx.fillText(p.text,0,0,w-32)}else{ctx.rotate(p.angle*Math.PI/180);ctx.scale(p.flip?-1:1,p.flipY?-1:1);ctx.globalAlpha=p.opacity;ctx.drawImage(p.a.img,-p.width/2,-p.height/2,p.width,p.height)}ctx.restore()});ctx.restore();
+  else for(const p of ps)wrappedCopies(p,(x,y)=>{ctx.save();if(p.clip){ctx.beginPath();ctx.rect(p.clip.x,p.clip.y,p.clip.w,p.clip.h);ctx.clip()}ctx.translate(x,y);if(p.text){ctx.fillStyle=$('textColor').value;ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=`600 ${n('fontSize')}px sans-serif`;ctx.fillText(p.text,0,0,w-32)}else{ctx.rotate(p.angle*Math.PI/180);ctx.scale(p.flip?-1:1,p.flipY?-1:1);ctx.globalAlpha=p.opacity;ctx.drawImage(p.img||p.a.img,-p.width/2,-p.height/2,p.width,p.height)}ctx.restore()});ctx.restore();
 }
 function previewRepeat(ctx,rect,scale,density,originX=0,originY=0){
   // Rasterize original artwork directly at the screen's required tile density.

@@ -7,7 +7,7 @@ test('Unlocked regular half drops have even repeating counts',()=>{for(let seed=
 test('Invalid seeds are rejected',()=>{for(const seed of [-1,1.2,NaN,1000000])assert.throws(()=>V.variations(base,seed))});
 
 test('Pattern families constrain exploration while explicit layout locks win',()=>{
- for(const [family,allowed]of Object.entries({ordered:['grid','brick','column'],flowing:['organic','balanced'],graphic:['mirror','diagonal','diamond']})){
+ for(const [family,allowed]of Object.entries({ordered:['grid','brick','column'],flowing:['organic','balanced'],graphic:['mirror','diagonal','diamond','wallpaper']})){
   for(const p of V.variations(base,42,{}, {family}))assert.ok(allowed.includes(p.layout));
   for(const p of V.variations(base,42,{layout:true},{family}))assert.equal(p.layout,base.layout);
  }

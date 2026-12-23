@@ -34,12 +34,13 @@ function mark(g,x,y,r,turn=0,sx=1,sy=1,tone=0){g.save();g.translate(x,y);g.scale
 function layoutArt(kind){return (g,w,h)=>{
  g.fillStyle=ground;g.fillRect(0,0,w,h);const put=(x,y,...rest)=>{for(const i of [-w,0,w])for(const j of [-h,0,h])mark(g,x+i,y+j,...rest)};
  if(kind.startsWith('symmetry')){const x=kind!=='symmetryY',y=kind!=='symmetryX';for(const [px,py,t]of [[.2,.27,0],[.37,.1,2]])for(const sx of x?[1,-1]:[1])for(const sy of y?[1,-1]:[1])for(const [ox,oy]of [[0,0],...(x?[]:[[.5,0]]),...(y?[]:[[0,.5]])]){const cx=px+ox,cy=py+oy;mark(g,(sx<0?1-cx:cx)*w,(sy<0?1-cy:cy)*h,t?6:10,.5,sx,sy,t)}g.strokeStyle='#14252b';g.setLineDash([3,3]);g.beginPath();if(x){g.moveTo(w/2,0);g.lineTo(w/2,h)}if(y){g.moveTo(0,h/2);g.lineTo(w,h/2)}g.stroke();return}
+ if(kind==='wallpaper'){for(let i=0;i<8;i++){const a=i>>1;g.save();g.translate(w/2,h/2);g.rotate(a*Math.PI/2);if(i%2)g.scale(-1,1);mark(g,w*.17,-h*.3,10,.5,1,1,i%2);g.restore()}return}
  if(kind==='sets'){put(w*.36,h*.4,19,.3,1,1,0);for(const [x,y]of [[.8,.2],[.8,.7],[.3,.86]])put(w*x,h*y,7,.9,1,1,1);return}
  if(kind==='manual'){put(w*.3,h*.32,14,-.4,1,1,0);put(w*.72,h*.24,8,.8,1,1,2);put(w*.62,h*.7,17,.5,1,1,1);g.strokeStyle='#14252b';g.setLineDash([3,2]);g.strokeRect(w*.62-18,h*.7-19,36,38);g.setLineDash([]);g.fillStyle='#14252b';g.fillRect(w*.62+15,h*.7+16,6,6);return}
  const spread=['balanced','relaxed','scatter'].includes(kind),points=kind==='balanced'||kind==='relaxed'?RepeatLayout.balanced(9,w,h,kind==='relaxed'?8:5,kind==='relaxed'):RepeatLayout.lattice(3,kind==='brick'||kind==='hex'?4:3,w,h,kind,7,kind==='organic'?55:0);
  points.forEach((p,i)=>put(p.x,p.y,kind==='relaxed'?[11,7,9][i%3]:kind==='brick'||kind==='hex'?7.5:9,spread?i*1.3:.35,kind==='mirror'&&(i+Math.floor(i/3))%2?-1:1,1,spread?i:kind==='brick'||kind==='hex'?Math.floor(i/3)%2:kind==='column'?i%3%2:kind==='mirror'?(i%3+Math.floor(i/3))%2:0));
 }}
-const layoutOrder=['grid','brick','column','mirror','balanced','organic','relaxed','hex','diagonal','diamond','scatter','sets','symmetryX','symmetryY','symmetryXY','manual'];
+const layoutOrder=['wallpaper','grid','brick','column','mirror','balanced','organic','relaxed','hex','diagonal','diamond','scatter','sets','symmetryX','symmetryY','symmetryXY','manual'];
 const layoutPicks=layoutOrder.map(kind=>{const b=pick(layoutNames[kind],layoutArt(kind),84,84);b.dataset.layout=kind;b.title=$('layout').querySelector(`[value="${kind}"]`).textContent;b.onclick=()=>applyLayout(kind);return b});$('layoutPicks').append(...layoutPicks);
 $('moreLayouts').onclick=()=>{moreLayouts=!moreLayouts;sync()};
 const motions={none:'Still',left:'Left',right:'Right',up:'Up',down:'Down',diagonal:'Diagonal',turn:'Turn',pulse:'Breathe'};
@@ -70,7 +71,7 @@ function sync(){
  $('tileFrame').setAttribute('aria-pressed',view==='tile');
  const current=$('layout').value,visible=moreLayouts?layoutOrder:layoutOrder.slice(0,6);if(!visible.includes(current))visible[5]=current;
  for(const b of layoutPicks){b.hidden=!visible.includes(b.dataset.layout);b.setAttribute('aria-pressed',b.dataset.layout===current)}
- $('moreLayouts').textContent=moreLayouts?'Fewer layouts':'10 more layouts';$('moreLayouts').setAttribute('aria-expanded',moreLayouts);
+ $('moreLayouts').textContent=moreLayouts?'Fewer layouts':(layoutOrder.length-visible.length)+' more layouts';$('moreLayouts').setAttribute('aria-expanded',moreLayouts);
  for(const b of motionPicks){b.setAttribute('aria-pressed',b.dataset.motion===$('loopMotion').value);b.disabled=mode==='texture'&&['turn','pulse'].includes(b.dataset.motion)}
  $('feedMotionLabel').hidden=$('speedLabel').hidden=mode!=='feed';
  $('seedControls').hidden=!$('independentSeeds').checked;$('clearance').closest('label').hidden=!$('avoidOverlap').checked;$('snapStepLabel').hidden=!$('snap').checked;
