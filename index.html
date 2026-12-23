@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Jago Repeat Studio</title>
 <meta name="description" content="Create mixed artwork patterns, edit texture seams, and export seamless tiles or filled canvases.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2212%22%20fill%3D%22%23294e68%22%2F%3E%3Cpath%20d%3D%22M14%2014h36v36H14zM14%2026h36M14%2038h36M26%2014v36M38%2014v36%22%20fill%3D%22none%22%20stroke%3D%22%23edce83%22%20stroke-width%3D%222%22%2F%3E%3C%2Fsvg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%20width%3D%22512%22%20height%3D%22512%22%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%2296%22%20height%3D%2296%22%20rx%3D%2222%22%20fill%3D%22%23007f7a%22%2F%3E%3Cg%20transform%3D%22translate(21%2021)%20scale(0.58)%22%3E%3CclipPath%20id%3D%22a%22%3E%3Crect%20x%3D%22-20%22%20y%3D%22-20%22%20width%3D%22140%22%20height%3D%2272%22%2F%3E%3C%2FclipPath%3E%3Cg%20clip-path%3D%22url(%23a)%22%20color%3D%22%23fff%22%20fill%3D%22%23fff%22%3E%3Cpath%20d%3D%22M1%2016h31a15.500%2015.500%200%200%200%20-31%200z%22%2F%3E%3Cpath%20d%3D%22M35%2016h31a15.500%2015.500%200%200%201%20-31%200z%22%2F%3E%3Cpath%20d%3D%22M69%2016h31a15.500%2015.500%200%200%200%20-31%200z%22%2F%3E%3Cpath%20d%3D%22M1%2050h31a15.500%2015.500%200%200%201%20-31%200z%22%2F%3E%3Cpath%20d%3D%22M35%2050h31a15.500%2015.500%200%200%200%20-31%200z%22%2F%3E%3Cpath%20d%3D%22M69%2050h31a15.500%2015.500%200%200%201%20-31%200z%22%2F%3E%3Cpath%20d%3D%22M1%2084h31a15.500%2015.500%200%200%200%20-31%200z%22%2F%3E%3Cpath%20d%3D%22M35%2084h31a15.500%2015.500%200%200%201%20-31%200z%22%2F%3E%3Cpath%20d%3D%22M69%2084h31a15.500%2015.500%200%200%200%20-31%200z%22%2F%3E%3C%2Fg%3E%3CclipPath%20id%3D%22b%22%3E%3Crect%20x%3D%22-20%22%20y%3D%2252%22%20width%3D%22140%22%20height%3D%2272%22%2F%3E%3C%2FclipPath%3E%3Cg%20clip-path%3D%22url(%23b)%22%20color%3D%22%23ffd36b%22%20fill%3D%22%23ffd36b%22%3E%3Cpath%20d%3D%22M1%2016h31a15.500%2015.500%200%200%200%20-31%200z%22%2F%3E%3Cpath%20d%3D%22M35%2016h31a15.500%2015.500%200%200%201%20-31%200z%22%2F%3E%3Cpath%20d%3D%22M69%2016h31a15.500%2015.500%200%200%200%20-31%200z%22%2F%3E%3Cpath%20d%3D%22M1%2050h31a15.500%2015.500%200%200%201%20-31%200z%22%2F%3E%3Cpath%20d%3D%22M35%2050h31a15.500%2015.500%200%200%200%20-31%200z%22%2F%3E%3Cpath%20d%3D%22M69%2050h31a15.500%2015.500%200%200%201%20-31%200z%22%2F%3E%3Cpath%20d%3D%22M1%2084h31a15.500%2015.500%200%200%200%20-31%200z%22%2F%3E%3Cpath%20d%3D%22M35%2084h31a15.500%2015.500%200%200%201%20-31%200z%22%2F%3E%3Cpath%20d%3D%22M69%2084h31a15.500%2015.500%200%200%200%20-31%200z%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E%0A">
 <style>/* SPDX-License-Identifier: MIT
    The Jago look. Colours come from the logo: teal, amber, cream, sienna, ink.
    Tokens carry a --j- prefix because the shared suite bridge owns names such as --panel and --soft.
@@ -129,7 +129,7 @@ input[type=checkbox]:not(.tag input){appearance:none;flex:none;width:20px;height
 input[type=checkbox]:not(.tag input):checked{background:var(--j-on);border-color:var(--j-on)}
 input[type=checkbox]:not(.tag input):checked::after{content:"";width:5px;height:10px;border:solid var(--j-onText);border-width:0 2.5px 2.5px 0;rotate:45deg;translate:0 -1px}
 input[type=color]{appearance:none;border:0;padding:0;background:none;cursor:pointer;width:48px;height:26px;margin-left:auto}
-input[type=color]::-webkit-color-swatch{border:1px solid #0003;border-radius:7px}
+input[type=color]::-webkit-color-swatch{border:1px solid color-mix(in srgb,var(--j-text) 28%,transparent);border-radius:7px}
 input[type=color]::-webkit-color-swatch-wrapper{padding:0}
 .fields label.tall:not(.chip,.tag){flex-direction:column;align-items:stretch;padding:8px 12px;gap:4px;white-space:normal}
 textarea{width:100%;min-height:72px;resize:vertical;border:0;background:none;padding:0}.fields label>textarea{outline:0}
@@ -241,6 +241,9 @@ kbd{font:600 13px var(--j-face);background:var(--j-well);border-radius:6px;paddi
  .word{display:none}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* The Send window sets its tick boxes inline; keep them whole. */
+label.suite-check:not(#x){display:flex;align-items:center;gap:10px}
+label.suite-check:not(#x)>input[type=checkbox]{display:inline-grid;flex:none;width:20px;height:20px}
 </style>
 <style>/* SPDX-License-Identifier: MIT
    Repeat's own parts, on top of the shared look in look.css. */
@@ -1953,7 +1956,7 @@ addEventListener('change',e=>{
 /* ---------- Sliders: a studio's own range input, drawn as the same row ---------- */
 // The range keeps its events and Undo. An <output data-own> is written by the studio; any other is written here.
 const percent=r=>+r.max<=1&&+r.min>=-1;
-const reading=r=>percent(r)?Math.round(r.value*100)+'%':Number(r.value).toFixed(+r.step<1?+r.step<.1?2:1:0);
+const reading=r=>percent(r)?Math.round(r.value*100)+'%':Number(r.value).toFixed((+r.step||1)<1?+r.step<.1?2:1:0);
 function paint(r){const label=r.parentElement;let out=label.querySelector(':scope>output');if(!out)label.append(out=document.createElement('output'));if(!out.hasAttribute('data-own')){const text=reading(r);if(out.textContent!==text)out.textContent=text}const p=(r.value-r.min)/(r.max-r.min||1)*100;if(label._p!==p){label._p=p;label.style.setProperty('--p',p)}}
 function slides(root=document){for(const r of all('.fields label>input[type=range]:not([data-plain])',root)){r.parentElement.classList.add('slide');paint(r)}}
 addEventListener('input',e=>{if(e.target.type==='range'&&e.target.closest('.slide'))paint(e.target)});
@@ -1975,7 +1978,7 @@ function pick(name,draw,w,h){const b=document.createElement('button'),c=document
 
 /* ---------- Menus and the parts the suite bridge adds ---------- */
 function menus(){for(const menu of all('[popover]')){
- menu.addEventListener('beforetoggle',e=>{if(e.newState!=='open')return;const by=all(`[popovertarget="${menu.id}"]`).find(b=>b.offsetParent)||all(`[popovertarget="${menu.id}"]`)[0];if(!by)return;const r=by.getBoundingClientRect(),up=r.top>innerHeight/2;Object.assign(menu.style,{left:Math.max(8,Math.min(innerWidth-272,r.left))+'px',top:up?'auto':r.bottom+6+'px',bottom:up?innerHeight-r.top+10+'px':'auto'})});
+ menu.addEventListener('beforetoggle',e=>{if(e.newState!=='open')return;const by=all(`[popovertarget="${menu.id}"]`).find(b=>b.offsetParent)||all(`[popovertarget="${menu.id}"]`)[0];if(!by)return;const r=by.getBoundingClientRect(),up=r.top>innerHeight/2;Object.assign(menu.style,{left:Math.max(8,Math.min(innerWidth-272,r.left))+'px',top:up?'auto':r.bottom+6+'px',bottom:up?innerHeight-r.top+10+'px':'auto',maxHeight:Math.max(200,(up?r.top:innerHeight-r.bottom)-22)+'px'})});
  if(!menu.hasAttribute('data-stay'))menu.addEventListener('click',e=>{if(e.target.closest('button'))menu.hidePopover()});
 }
  all('[data-press]').forEach(b=>b.onclick=()=>document.getElementById(b.dataset.press)?.click());
