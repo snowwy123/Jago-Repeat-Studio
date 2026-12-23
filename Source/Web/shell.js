@@ -2,7 +2,7 @@
 // The working surface: tasks, the contextual inspector, dials, thumbnails, menus and Find.
 // It presents controls owned by the engine modules and never keeps a second copy of a setting.
 (()=>{
-const all=(q,root=document)=>[...root.querySelectorAll(q)],icon=d=>`<svg class="i" viewBox="0 0 24 24">${d}</svg>`;
+const {all,icon,dress,fill,choose,pick,own}=JagoLook;
 let task='arrange',context='pattern',workView='tile',lastItem=null,moreLayouts=false;
 
 /* ---------- Tasks and context ---------- */
@@ -25,30 +25,12 @@ all('[data-back]').forEach(b=>b.onclick=()=>{if(window.JagoRepeatCanvas?.selecte
 $('exportTop').onclick=()=>openTask('export');
 
 /* ---------- Fields ---------- */
-function range(input){const soft=input.dataset.soft?.split(',').map(Number);return soft||[Number(input.min||0),Number(input.max||100)]}
-function dress(root){for(const input of all('label>input[type=number]:not([data-free])',root))input.parentElement.classList.add('dial')}
-function fill(root=document){for(const label of all('.dial',root)){const input=label.querySelector('input'),[a,b]=range(input),p=Math.round(Math.max(0,Math.min(1,(Number(input.value)-a)/((b-a)||1)))*1000)/10;if(label._p!==p){label._p=p;label.style.setProperty('--p',p)}}}
-let scrub=null,skipClick=false;
-addEventListener('pointerdown',e=>{skipClick=false;const label=e.target.closest?.('.dial');if(!label||e.button)return;const input=label.querySelector('input');if(input.disabled||document.activeElement===input)return;scrub={label,input,x:e.clientX,from:Number(input.value),id:e.pointerId,live:false}});
-addEventListener('pointermove',e=>{
- if(!scrub)return;const {label,input}=scrub,dx=e.clientX-scrub.x;
- if(!scrub.live){if(Math.abs(dx)<4)return;scrub.live=true;try{label.setPointerCapture(scrub.id)}catch{}flushHistory();historyGesture=true}
- let [lo,hi]=range(input);lo=Math.min(lo,scrub.from);hi=Math.max(hi,scrub.from);
- const grain=Number(input.step)||1,v=Math.max(lo,Math.min(hi,scrub.from+dx/label.clientWidth*(hi-lo)*(e.shiftKey?.2:1))),next=String(Number((Math.round(v/grain)*grain).toFixed(3)));
- if(next!==scrub.last){scrub.last=next;input.value=next;input.dispatchEvent(new Event('input',{bubbles:true}));fill(label.parentElement)}
-});
-function endScrub(){if(!scrub)return;const s=scrub;scrub=null;if(!s.live)return;skipClick=true;s.input.dispatchEvent(new Event('change',{bubbles:true}));historyGesture=false;flushHistory()}
-addEventListener('pointerup',endScrub);addEventListener('pointercancel',endScrub);
-addEventListener('click',e=>{if(skipClick&&e.target.closest?.('.dial')){skipClick=false;e.preventDefault();e.stopPropagation()}},true);
-addEventListener('focusin',e=>{if(e.target.matches?.('.fields input[type=number]'))e.target.select()});
-addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches?.('.fields input[type=number]'))e.target.blur()});
-function choose(select,value){if(select.value===value)return;select.value=value;select.dispatchEvent(new Event('input',{bubbles:true}));select.dispatchEvent(new Event('change',{bubbles:true}))}
-const segs=all('select[data-seg]').map(select=>{const box=document.createElement('div');box.className='seg';box.setAttribute('role','group');box.setAttribute('aria-label',select.getAttribute('aria-label'));for(const o of select.options){const b=document.createElement('button');b.textContent=o.dataset.short;b.title=o.textContent;b.dataset.value=o.value;b.onclick=()=>choose(select,o.value);box.append(b)}select.hidden=true;select.before(box);return {select,box}});
+JagoLook.hooks.start=()=>{flushHistory();historyGesture=true};JagoLook.hooks.end=()=>{historyGesture=false;flushHistory()};
+JagoLook.segments();
 
 /* ---------- Drawn thumbnails ---------- */
 const ground='#ffecc4',tones=['#007f7a','#a34c1f','#f2b12c'];
 function mark(g,x,y,r,turn=0,sx=1,sy=1,tone=0){g.save();g.translate(x,y);g.scale(sx,sy);g.rotate(turn);g.fillStyle=tones[tone%3];g.beginPath();g.moveTo(-r*.35,-r);g.bezierCurveTo(r*1.1,-r*.8,r*1.1,r*.7,-r*.35,r);g.bezierCurveTo(r*.25,r*.4,r*.25,-r*.4,-r*.35,-r);g.fill();g.beginPath();g.arc(-r*.42,0,r*.24,0,7);g.fill();g.restore()}
-function pick(name,draw,w,h){const b=document.createElement('button'),c=canvas(w*2,h*2),g=c.getContext('2d');b.className='pick';g.scale(2,2);if(draw)draw(g,w,h);b.append(c,name);return b}
 function layoutArt(kind){return (g,w,h)=>{
  g.fillStyle=ground;g.fillRect(0,0,w,h);const put=(x,y,...rest)=>{for(const i of [-w,0,w])for(const j of [-h,0,h])mark(g,x+i,y+j,...rest)};
  if(kind.startsWith('symmetry')){const x=kind!=='symmetryY',y=kind!=='symmetryX';for(const [px,py,t]of [[.2,.27,0],[.37,.1,2]])for(const sx of x?[1,-1]:[1])for(const sy of y?[1,-1]:[1])for(const [ox,oy]of [[0,0],...(x?[]:[[.5,0]]),...(y?[]:[[0,.5]])]){const cx=px+ox,cy=py+oy;mark(g,(sx<0?1-cx:cx)*w,(sy<0?1-cy:cy)*h,t?6:10,.5,sx,sy,t)}g.strokeStyle='#14252b';g.setLineDash([3,3]);g.beginPath();if(x){g.moveTo(w/2,0);g.lineTo(w/2,h)}if(y){g.moveTo(0,h/2);g.lineTo(w,h/2)}g.stroke();return}
@@ -83,7 +65,7 @@ function sync(){
  document.body.dataset.task=task;
  for(const s of all('#panel>section'))s.hidden=s.dataset.panel!==task||!!s.dataset.ctx&&s.dataset.ctx!==context;
  for(const b of all('#tasks button'))b.setAttribute('aria-current',b.dataset.task===task);
- for(const {select,box}of segs)for(const b of box.children)b.setAttribute('aria-pressed',b.dataset.value===select.value);
+ JagoLook.syncSegments();
  for(const b of all('[data-view]'))b.setAttribute('aria-pressed',b.dataset.view===view);
  $('tileFrame').setAttribute('aria-pressed',view==='tile');
  const current=$('layout').value,visible=moreLayouts?layoutOrder:layoutOrder.slice(0,6);if(!visible.includes(current))visible[5]=current;
@@ -168,40 +150,21 @@ function checkRender(){
  look(looking);
 }
 
-/* ---------- Menus ---------- */
-for(const menu of all('[popover]')){
- menu.addEventListener('beforetoggle',e=>{if(e.newState!=='open')return;const r=document.querySelector(`[popovertarget="${menu.id}"]`).getBoundingClientRect(),up=r.top>innerHeight/2;Object.assign(menu.style,{left:Math.max(8,Math.min(innerWidth-272,r.left))+'px',top:up?'auto':r.bottom+6+'px',bottom:up?innerHeight-r.top+10+'px':'auto'})});
- if(menu.id!=='viewMenu')menu.addEventListener('click',e=>{if(e.target.closest('button'))menu.hidePopover()});
-}
-// The suite bridge adds Send and Resources to the app menu; Send earns a place in the bar.
-function placeSend(){const send=$('sendToStudio');if(send&&send.parentElement!==$('sendSlot')){send.textContent='Send…';send.title='Send to another Jago studio';$('sendSlot').append(send)}$('helpBtn').textContent='Help and shortcuts'}
-requestAnimationFrame(()=>requestAnimationFrame(placeSend));setTimeout(placeSend,800);
-
-all('[data-press]').forEach(b=>b.onclick=()=>$(b.dataset.press)?.click());
+JagoLook.menus();JagoLook.placeSend();
 
 /* ---------- Find ---------- */
-const own=e=>[...e.childNodes].filter(c=>c.nodeType===3).map(c=>c.textContent).join(' ').trim().replace(/…$/,''),taskName=s=>s[0].toUpperCase()+s.slice(1),modeOf=e=>e.closest('#patternControls')?'pattern':e.closest('#textureControls')?'texture':e.closest('#feedControls')?'feed':null;
-let entries=[],at=0;
-function reveal(e){const s=e.closest('#panel>section'),mode=modeOf(e);if(mode&&$('mode').value!==mode)choose($('mode'),mode);if(s.dataset.ctx==='motif'&&!selectedItem)return toast('Click a motif on the tile first.');if(s.dataset.ctx==='artwork'&&!assets[selected])return toast('Choose artwork on the left first.');if(s.dataset.ctx)context=s.dataset.ctx;openTask(s.dataset.panel);for(let d=e.closest('details');d;d=d.parentElement.closest('details'))d.open=true;const box=e.closest('label')||e;box.scrollIntoView({block:'center'});box.classList.remove('flash');void box.offsetWidth;box.classList.add('flash');(e.matches('label')?e.querySelector('input,select,textarea'):e)?.focus({preventScroll:true})}
-function collect(){
- const list=[],add=(name,where,run)=>{if(name&&!list.some(x=>x.name===name&&x.where===where))list.push({name,where,run})};
+const taskName=s=>s[0].toUpperCase()+s.slice(1),modeOf=e=>e.closest('#patternControls')?'pattern':e.closest('#textureControls')?'texture':e.closest('#feedControls')?'feed':null;
+function reveal(e){const s=e.closest('#panel>section'),mode=modeOf(e);if(mode&&$('mode').value!==mode)choose($('mode'),mode);if(s.dataset.ctx==='motif'&&!selectedItem)return toast('Click a motif on the tile first.');if(s.dataset.ctx==='artwork'&&!assets[selected])return toast('Choose artwork on the left first.');if(s.dataset.ctx)context=s.dataset.ctx;openTask(s.dataset.panel);JagoLook.flash(e)}
+function collect(add){
  for(const b of layoutPicks)add(layoutNames[b.dataset.layout]+' layout','Layout',()=>{if($('mode').value!=='pattern')choose($('mode'),'pattern');applyLayout(b.dataset.layout)});
  for(const o of $('mode').options)add(o.dataset.short+' mode','Arrange',()=>choose($('mode'),o.value));
  for(const s of all('#panel>section')){const where=s.dataset.ctx==='motif'?'Motif':s.dataset.ctx==='artwork'?'Artwork':taskName(s.dataset.panel);for(const l of all('label',s))if(!l.closest('#assets')||assets[selected])add(own(l),modeOf(l)==='texture'?'Texture':modeOf(l)==='feed'?'Strip':where,()=>reveal(l));for(const b of all('.btn,.go,#textureToolbar button',s))add(b.textContent.trim().replace(/…$/,''),modeOf(b)==='texture'?'Texture':where,()=>{if(b.closest('#textureToolbar'))reveal(b);b.click()})}
  for(const b of all('#appMenu button:not(.narrow),#sendSlot button,.bar-tools .flat'))add(b.textContent.trim().replace(/…$/,''),'Repeat menu',()=>b.click());
  for(const b of all('#viewMenu button'))add(b.textContent.trim(),'View',()=>b.click());for(const l of all('#viewMenu label'))add(own(l),'View',()=>{const c=l.querySelector('input[type=checkbox]');if(c)c.click();else $('viewBtn').click()});
  for(const o of $('theme').options)add(o.textContent+' appearance','Appearance',()=>choose($('theme'),o.value));
- add('Surprise me','Explore',surprise);add('Undo','',undoAction);add('Redo','',redoAction);return list;
+ add('Surprise me','Explore',surprise);add('Undo','',undoAction);add('Redo','',redoAction);
 }
-function showFinds(){
- const words=$('finderQuery').value.toLowerCase().split(/\s+/).filter(Boolean),score=e=>{const name=e.name.toLowerCase(),text=name+' '+e.where.toLowerCase();return words.every(w=>text.includes(w))?name.startsWith(words[0]||'')?0:name.includes(words[0]||'')?1:2:9};
- const hits=entries.map(e=>[score(e),e]).filter(([s])=>s<9).sort((a,b)=>a[0]-b[0]).slice(0,40).map(([,e])=>e);at=0;
- $('finderResults').replaceChildren(...hits.map((e,i)=>{const b=document.createElement('button'),w=document.createElement('small');b.append(e.name,w);w.textContent=e.where;b.className=i?'':'at';b.onclick=()=>{$('finder').close();e.run()};return b}));if(!hits.length)$('finderResults').innerHTML='<p>Nothing matches. Try a shorter word.</p>';
-}
-function find(){if(document.querySelector('dialog[open]')||exportBusy)return;entries=collect();$('finderQuery').value='';$('finder').showModal();showFinds();$('finderQuery').focus()}
-$('findTool').onclick=find;$('finderQuery').oninput=showFinds;$('finder').onclick=e=>{if(e.target===$('finder'))$('finder').close()};
-$('finder').onkeydown=e=>{const rows=[...$('finderResults').querySelectorAll('button')];if(!rows.length)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();rows[at].className='';at=mod(at+(e.key==='ArrowDown'?1:-1),rows.length);rows[at].className='at';rows[at].scrollIntoView({block:'nearest'})}else if(e.key==='Enter'){e.preventDefault();rows[at].click()}};
-addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.altKey&&e.key.toLowerCase()==='k'){e.preventDefault();e.stopImmediatePropagation();$('finder').open?$('finder').close():find()}},true);
+const find=JagoLook.finder(collect,()=>exportBusy);$('findTool').onclick=find;
 addEventListener('keydown',e=>{if(isTyping(e.target)||e.ctrlKey||e.metaKey||e.altKey||e.defaultPrevented||document.querySelector('dialog[open]'))return;const k=e.key.toLowerCase();if(k==='t')$('tileFrame').click();else if(k==='r')surprise();else if(k==='p')$('tilePlay').click();else if(k==='escape'&&document.body.classList.contains('repeat-canvas-focus'))$('repeatFocusCanvas').click()});
 
 /* ---------- Adding files by dropping or pasting ---------- */

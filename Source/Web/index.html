@@ -7,6 +7,7 @@
 <meta name="description" content="Create mixed artwork patterns, edit texture seams, and export seamless tiles or filled canvases.">
 <link rel="icon" href="favicon.svg">
 <link rel="stylesheet" href="look.css">
+<link rel="stylesheet" href="repeat.css">
 </head>
 <body data-task="arrange">
 
@@ -73,7 +74,7 @@
   </div>
   <button id="surprise" title="Try another arrangement of your artwork (R)"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v5M12 16v5M3 12h5M16 12h5M6 6l3 3M15 15l3 3M18 6l-3 3M9 15l-3 3"/></svg><span class="word">Surprise me</span></button>
 
-  <div id="viewMenu" class="menu fields" popover>
+  <div id="viewMenu" data-stay class="menu fields" popover>
     <div class="seg" role="group" aria-label="Show"><button data-view="tile">Tile</button><button data-view="repeat">Repeat</button><button data-view="canvas">Output</button></div>
     <label data-unit="%">Zoom<input id="zoomNumber" type="number" min="10" max="800" value="75" data-free></label><input id="zoom" type="range" min="10" max="800" value="75" hidden>
     <div class="acts"><button id="fitView" class="btn">Fit</button><button id="actualView" class="btn">100%</button><button id="panView" class="btn" aria-pressed="false" title="Pan (H). Space or middle-drag also pans">Pan</button><button id="repeatFocusCanvas" class="btn" aria-pressed="false">Focus canvas</button></div>
@@ -85,7 +86,7 @@
   </div>
 
   <div id="timeStrip" hidden>
-    <button id="tilePlay" aria-label="Play or pause" title="Play or pause (P)"></button>
+    <button id="tilePlay" class="play" aria-label="Play or pause" title="Play or pause (P)"></button>
     <button id="restartRepeatMotion" class="sq" aria-label="Restart the loop" title="Restart"><svg class="i" viewBox="0 0 24 24"><path d="M6 5v14M19 5 9 12l10 7z"/></svg></button>
     <input id="scrub" type="range" min="0" max="1" step="0.001" value="0" aria-label="Position in the loop"><span id="clock"></span>
   </div>
@@ -315,8 +316,6 @@
 </section>
 </aside>
 
-<dialog id="finder" aria-label="Find anything"><input id="finderQuery" placeholder="What do you want to do?" aria-label="Find an action or setting" autocomplete="off"><div id="finderResults"></div></dialog>
-
 <dialog id="exportDialog"><button id="closeExport" class="close-dialog" aria-label="Close export preview">×</button><h2>Export ready</h2><p id="exportDescription"></p><a id="downloadLink" class="download-link">Download file</a><a id="openExportLink" target="_blank" rel="noopener">Open export</a><img id="exportImage" alt="Exported artwork preview"><video id="exportVideo" controls loop muted hidden></video><p>If your browser blocks a download, open the export and save it from there.</p></dialog>
 
 <dialog id="helpDialog"><button class="close-dialog" id="closeHelp" aria-label="Close help">×</button>
@@ -378,6 +377,7 @@
 <script src="group-motion-engine.js"></script>
 <script src="group-motion-ui.js"></script>
 <script src="motion-support.js"></script>
+<script src="look.js"></script>
 <script src="palette.js"></script>
 <script src="shell.js"></script>
 </body>
