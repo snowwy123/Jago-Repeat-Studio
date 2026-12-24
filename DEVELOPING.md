@@ -31,3 +31,5 @@ With Playwright and Edge available, run `node Source/Tests/workspace-browser.cjs
 `symmetry-engine.js` holds the seventeen wallpaper groups as plain data: the moves that fill one cell, and the smallest patch whose copies cover the plane once. `node --test Source/Tests/symmetry.test.cjs` proves both for every group. `symmetry.js` is the Symmetry layout: a placement there is a copy of one position stored on the artwork (`symX`, `symY`, as fractions of a cell), so dragging any copy goes back through its move. Square and triangular groups decide the tile height. Kaleidoscope clips the artwork to the patch and gives each placement that piece as `img`.
 
 `things.js` draws the objects in Check from their shapes; add one by giving it a name, a pattern size and a `draw`. `plate-engine.js` reads each pixel as one ink or the soft edge between two. Run `node Source/Tests/symmetry-browser.cjs` after changing any of them.
+
+Examples live in `pattern-studies.js`. Add new ones at the end (their place in the list is an identity), then add a matching picture to `study-previews.js` drawn with `rasterTile`, and put the index in the picker's display order.
