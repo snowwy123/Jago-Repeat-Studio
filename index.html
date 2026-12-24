@@ -304,6 +304,15 @@ dialog:is(.repeat-things-dialog,.repeat-plates-dialog){width:min(980px,94vw)}
 .plates-layout{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(240px,1fr);gap:24px;align-items:start}#plateView{width:100%;border-radius:12px;display:block}
 .plate-row{display:flex;align-items:center;gap:8px}.plate-dot{width:22px;height:22px;border-radius:6px;box-shadow:inset 0 0 0 1px #0003}
 @media(max-width:700px){.plates-layout{grid-template-columns:1fr}}
+#plaidDialog{width:min(980px,95vw)}
+.plaidDesk{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:start;margin:10px 0 14px}
+#plaidView{width:100%;aspect-ratio:1;border-radius:14px;position:sticky;top:0}
+#plaidStripes{display:grid;gap:6px;margin:8px 0;max-height:250px;overflow:auto}
+.plaidRow{display:grid;grid-template-columns:42px 1fr 28px 34px 34px;gap:8px;align-items:center}
+.plaidRow input,.plaidRow button{margin:0;min-width:0;width:100%;padding:0}
+.plaidRow input[type=color]{height:34px}
+.plaidRow button{height:34px;min-height:0}
+@media(max-width:720px){.plaidDesk{grid-template-columns:1fr}}
 </style>
 </head>
 <body data-task="arrange">
@@ -2487,6 +2496,52 @@ function later(){clearTimeout(timer);timer=setTimeout(()=>{if($('thingPicks').of
 const updateBefore=update;update=function(){updateBefore();later()};
 new MutationObserver(later).observe(document.body,{attributes:true,attributeFilter:['data-task']});
 window.JagoRepeatThings={open,render,things:Object.keys(things)};
+})();
+</script>
+<script>// SPDX-License-Identifier: MIT
+// Plaid builder: a list of coloured stripes, crossed with itself and woven thread by thread into a seamless tile.
+(()=>{
+const presets={
+ harbour:['Harbour',[['#16324a',24],['#e8dcc0',3],['#16324a',6],['#2f6f73',18],['#c4482f',4],['#2f6f73',6]],'twill',true],
+ moor:['Moorland',[['#4b5a35',22],['#2a3422',8],['#8a5a78',12],['#e0c67a',2],['#8a5a78',4],['#2a3422',6]],'twill',true],
+ ember:['Ember',[['#8f1d1d',28],['#1d1a1c',10],['#8f1d1d',4],['#e9b44c',3],['#1d1a1c',14]],'twill',true],
+ frost:['Frost window',[['#eef1ee',34],['#7d93a6',2],['#eef1ee',4],['#7d93a6',2]],'twill',true],
+ gingham:['Picnic check',[['#c8443a',16],['#fbf6ea',16]],'plain',false],
+ hound:['Broken check',[['#23262b',4],['#ece6d8',4]],'twill',false],
+ summer:['Summer cotton',[['#f0b13a',10],['#f7efe0',6],['#e06a4a',14],['#f7efe0',3],['#2f8f8a',12],['#f7efe0',5],['#27467a',8]],'plain',false],
+ tweed:['Estate tweed',[['#6a5a44',20],['#8a7a5e',12],['#6a5a44',6],['#b0562f',2],['#8a7a5e',8]],'herringbone',true]};
+const weaves={twill:'Twill · diagonal',plain:'Plain · over and under',herringbone:'Herringbone',basket:'Basket'};
+const over={twill:(i,j)=>mod(i+j,4)<2,plain:(i,j)=>mod(i+j,2)<1,basket:(i,j)=>(mod(i,4)>>1)===(mod(j,4)>>1),herringbone:(i,j)=>{const a=mod(i,16);return mod((a<8?a:15-a)+j,4)<2}},period={twill:4,plain:2,basket:4,herringbone:16};
+const clean=r=>({stripes:(Array.isArray(r?.stripes)?r.stripes:[]).slice(0,24).filter(s=>/^#[0-9a-f]{6}$/i.test(s?.[0])).map(s=>[s[0].toLowerCase(),Math.max(1,Math.min(80,Math.round(+s[1])||1))]),weave:weaves[r?.weave]?r.weave:'twill',mirror:!!r?.mirror,px:Math.max(2,Math.min(12,Math.round(+r?.px)||6)),relief:Math.max(0,Math.min(1,Number.isFinite(+r?.relief)?+r.relief:.5))});
+// Every thread in one repeat. Mirroring turns round on the first and last stripes, as woven tartans do.
+function threads(r){const one=r.stripes.flatMap(([c,w])=>Array(w).fill(c));let all=r.mirror?[...one,...one.slice().reverse()]:one;const k=period[r.weave],short=(k-all.length%k)%k;if(short&&all.length){const widest=r.stripes.reduce((m,s)=>s[1]>m[1]?s:m)[0],at=all.indexOf(widest);all=[...all.slice(0,at),...Array(short).fill(widest),...all.slice(at)]}return all}
+function weave(r,px=r.px){
+ const list=threads(r),count=list.length,size=count*px,c=canvas(size,size),g=c.getContext('2d'),im=g.createImageData(size,size),d=new Uint32Array(im.data.buffer),rgb=list.map(h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16))),up=over[r.weave],soft=r.relief;
+ // One light level for each spot on a thread: rounded across, dipping where it goes under.
+ const light=(across,along,start,end)=>1+soft*((Math.sin((across+.5)/px*Math.PI)-.72)*.42-(start?Math.max(0,1-(along+.5)/px*2.4)*.22:0)-(end?Math.max(0,1-(px-along-.5)/px*2.4)*.22:0)+Math.sin((along+across*.8)/px*Math.PI*2)*.035);
+ for(let j=0;j<count;j++)for(let i=0;i<count;i++){const top=up(i,j),colour=rgb[top?i:j],a=top?up(i,j-1)!==top:up(i-1,j)!==top,b=top?up(i,j+1)!==top:up(i+1,j)!==top;for(let y=0;y<px;y++)for(let x=0;x<px;x++){const l=top?light(x,y,a,b):light(y,x,a,b),v=q=>Math.max(0,Math.min(255,l<=1?q*l:q+(255-q)*(l-1)*.8));d[(j*px+y)*size+i*px+x]=(255<<24|v(colour[2])<<16|v(colour[1])<<8|v(colour[0]))>>>0}}
+ g.putImageData(im,0,0);return c}
+const recipe=document.createElement('input');recipe.type='hidden';recipe.id='plaidRecipe';recipe.value='';document.body.append(recipe);keys.push(recipe.id);
+const limit=4096,fit=r=>Math.max(2,Math.min(r.px,Math.floor(limit/Math.max(1,threads(r).length))));
+async function use(r,where){
+ r=clean(r);if(!r.stripes.length)throw Error('Add a stripe first.');const px=fit(r),c=weave(r,px),src=c.toDataURL('image/png');
+ if(where==='add'){await loadAsset(src,'Plaid');update();return}
+ flushHistory();const old=await JagoSuite.adapter.captureDocument(),settings={...old.settings,mode:'pattern',layout:'grid',cols:'1',rows:'1',tw:String(c.width),th:String(c.height),size:'100',gapx:'0',gapy:'0',rotation:'0',rotJitter:'0',jitter:'0',sizeJitter:'0',ox:'0',oy:'0',avoidOverlap:false,transparent:false,repeatEffect:'none',animateEffect:false,output:'tile',suiteProjectId:crypto.randomUUID(),suiteAudioData:'[]',repeatSavedDirections:'[]',plaidRecipe:JSON.stringify(r)};$('animate').checked=false;
+ await $('projectFile').onchange({workspaceRestore:true,target:{files:[new File([JSON.stringify({version:1,settings,assets:[{src,name:'Plaid',scale:100,rotate:0,opacity:100,flip:false,enabled:true}],arrangement:{overrides:{},manualItems:[]},texture:null})],'Plaid.jagorepeat')],value:''}});showView('repeat');
+}
+function surprise(seed=Math.random()*1e9){const r=rng(Math.floor(seed)),hue=r()*360,hex=(h,s,l)=>{const a=s*Math.min(l,1-l),f=n=>{const k=(n+h/30)%12;return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16).padStart(2,'0')};return'#'+f(0)+f(8)+f(4)},turn=[150,180,30,120][Math.floor(r()*4)],base=hex(hue,.3+r()*.4,.16+r()*.2),second=hex(hue+turn*(r()<.5?.3:.6),.25+r()*.4,.35+r()*.25),pale=hex(hue+40,.35,.82+r()*.1),spark=hex(hue+turn,.7,.5),list=[[base,16+Math.floor(r()*18)]];const n=3+Math.floor(r()*4);for(let i=0;i<n;i++){const q=r();list.push(q<.3?[pale,1+Math.floor(r()*4)]:q<.5?[spark,2+Math.floor(r()*3)]:q<.78?[second,6+Math.floor(r()*14)]:[base,3+Math.floor(r()*8)])}return clean({stripes:list,weave:r()<.75?'twill':r()<.5?'herringbone':'plain',mirror:r()<.8,px:6,relief:.5})}
+function open(){
+ let r;try{r=clean(JSON.parse(recipe.value))}catch{}if(!r?.stripes.length){const [,s,w,m]=presets.harbour;r=clean({stripes:s,weave:w,mirror:m,px:6,relief:.5})}
+ const editing=!!recipe.value,dlg=document.createElement('dialog');dlg.id='plaidDialog';dlg.innerHTML='<button class="close-dialog" aria-label="Close">×</button><h2>Plaid builder</h2><p>Set the stripes once. They cross themselves, thread over thread.</p><div class="plaidDesk"><canvas id="plaidView" width="520" height="520" aria-label="The woven plaid"></canvas><div><label>Start from<select id="plaidPreset"><option value="">Your stripes</option>'+Object.entries(presets).map(([k,[name]])=>'<option value="'+k+'">'+name+'</option>').join('')+'</select></label><div id="plaidStripes"></div><button id="plaidAdd">Add a stripe</button><label>Weave<select id="plaidWeave">'+Object.entries(weaves).map(([k,name])=>'<option value="'+k+'">'+name+'</option>').join('')+'</select></label><label class="check"><input id="plaidMirror" type="checkbox"> Mirror the stripes</label><label>Thread size<input id="plaidPx" type="range" min="2" max="12" step="1"></label><label>Thread relief<input id="plaidRelief" type="range" min="0" max="1" step=".05"></label><p id="plaidNote" role="status"></p></div></div><div class="acts"><button id="plaidUse" class="primary">'+(editing?'Update my plaid':'Make this my repeat')+'</button><button id="plaidArt">Add as artwork</button><button id="plaidSurprise">Surprise me</button></div>';document.body.append(dlg);
+ const q=id=>dlg.querySelector('#'+id),close=()=>{dlg.close();dlg.remove()};let timer=0;
+ const view=()=>{q('plaidWeave').value=r.weave;q('plaidMirror').checked=r.mirror;q('plaidPx').value=r.px;q('plaidRelief').value=r.relief;const n=threads(r).length,px=n?fit(r):0;q('plaidNote').textContent=n?n+' threads · '+n*px+' × '+n*px+' px tile'+(px<r.px?' · threads made finer to keep the tile under 4096 px':''):'Add a stripe to begin.';q('plaidUse').disabled=q('plaidArt').disabled=!n;clearTimeout(timer);timer=setTimeout(()=>{const g=q('plaidView').getContext('2d');g.clearRect(0,0,520,520);if(!n)return;const step=Math.max(2,Math.min(6,Math.round(520/n))),t=weave(r,step);g.fillStyle=g.createPattern(t,'repeat');g.fillRect(0,0,520,520)},30)};
+ const rows=()=>{q('plaidStripes').replaceChildren(...r.stripes.map((s,i)=>{const row=document.createElement('div');row.className='plaidRow';row.innerHTML='<input type="color" aria-label="Stripe '+(i+1)+' colour"><input type="range" min="1" max="60" aria-label="Stripe '+(i+1)+' threads"><output></output><button aria-label="Move stripe '+(i+1)+' up" title="Move up">↑</button><button aria-label="Remove stripe '+(i+1)+'" title="Remove">×</button>';const [c,w,o,up,x]=row.children;c.value=s[0];w.value=s[1];o.textContent=s[1];c.oninput=()=>{s[0]=c.value;q('plaidPreset').value='';view()};w.oninput=()=>{s[1]=+w.value;o.textContent=s[1];q('plaidPreset').value='';view()};up.disabled=!i;up.onclick=()=>{r.stripes.splice(i-1,0,...r.stripes.splice(i,1));rows()};x.onclick=()=>{r.stripes.splice(i,1);rows()};return row}));q('plaidAdd').disabled=r.stripes.length>=24;view()};
+ q('plaidPreset').onchange=()=>{const p=presets[q('plaidPreset').value];if(p){r=clean({...r,stripes:p[1],weave:p[2],mirror:p[3]});rows()}};q('plaidAdd').onclick=()=>{r.stripes.push([r.stripes.length?r.stripes[Math.max(0,r.stripes.length-2)][0]:'#c4482f',4]);rows()};q('plaidWeave').onchange=()=>{r.weave=q('plaidWeave').value;view()};q('plaidMirror').onchange=()=>{r.mirror=q('plaidMirror').checked;view()};q('plaidPx').oninput=()=>{r.px=+q('plaidPx').value;view()};q('plaidRelief').oninput=()=>{r.relief=+q('plaidRelief').value;view()};q('plaidSurprise').onclick=()=>{const px=r.px;r=surprise();r.px=px;q('plaidPreset').value='';rows()};
+ for(const [id,where]of [['plaidUse','new'],['plaidArt','add']])q(id).onclick=async()=>{q(id).disabled=true;try{await use(r,where);close();toast(where==='add'?'Plaid added to your artwork':'Plaid ready. Open the builder again to change its stripes')}catch(e){q(id).disabled=false;toast(e.message)}};
+ dlg.querySelector('.close-dialog').onclick=close;dlg.oncancel=close;rows();dlg.showModal();
+}
+const button=document.createElement('button');button.id='plaidBuilder';button.textContent='Plaid builder…';button.onclick=open;$('patternStudies').after(button);
+window.JagoPlaid={presets,threads,weave,clean,surprise,use,open};
 })();
 </script>
 <script>// SPDX-License-Identifier: MIT
