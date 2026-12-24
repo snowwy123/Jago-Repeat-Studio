@@ -6,7 +6,7 @@ const repo=path.resolve(__dirname,'../..'),shots=process.env.JAGO_SHOTS;
  await p.goto(pathToFileURL(path.join(repo,'index.html')).href);await p.waitForFunction(()=>window.JagoRepeatShell);await p.evaluate(()=>window.initialAssetLoad);
  const val=id=>p.$eval('#'+id,e=>e.type==='checkbox'?e.checked:e.value),shot=async n=>{if(shots)await p.screenshot({path:path.join(shots,n+'.png')})},task=t=>p.click(`#tasks [data-task=${t}]`),undo=()=>p.click('#undoAction');
  const settings=()=>p.evaluate(()=>JSON.stringify(Object.fromEntries(keys.map(k=>[k,$(k).type==='checkbox'?$(k).checked:$(k).value]))));
- const example=async f=>{const data=JSON.parse(fs.readFileSync(path.join(repo,'Examples',f),'utf8'));await p.evaluate(d=>JagoSuite.adapter.restoreDocument(d),data);await p.waitForTimeout(400)};
+ const example=async f=>{const data=JSON.parse(fs.readFileSync(path.join(__dirname,'Fixtures',f),'utf8'));await p.evaluate(d=>JagoSuite.adapter.restoreDocument(d),data);await p.waitForTimeout(400)};
  await example('Botanical-stationery.jagorepeat');await shot('10-botanical');
 
  // A dial drag is one Undo step and a click types an exact value.
