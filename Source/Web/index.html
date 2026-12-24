@@ -312,6 +312,8 @@
   <label id="customScaleLabel" data-unit="×" hidden>Multiplier<input id="customScale" type="number" min="0.25" max="8" step="0.25" value="3"></label>
   <label data-unit="%" id="qualityLabel">Quality<input id="quality" type="number" min="10" max="100" value="95"></label>
   <label>Resizing<select id="resample"><option value="smooth">Smooth</option><option value="pixel">Pixel art</option></select></label>
+  <label data-unit="mm" id="tileRealLabel">Real width of one tile<input id="tileReal" type="number" min="1" max="10000" step="0.1" placeholder="Optional"></label>
+  <p id="tileRealHelp" class="help">Written into PNG, JPEG and SVG, so cloth, print and layout programs open the pattern at its true size.</p>
   <p id="animationSummary" class="help" hidden></p>
   <div class="ship"><div id="exportSummary"></div><button class="go" id="export">Download artwork</button><button id="cancelAnimation" class="btn" hidden>Cancel export</button></div>
   <div class="acts"><button class="btn" id="printPlates">Print plates…</button><button class="btn" id="exportProofKit">Pattern kit…</button></div>
