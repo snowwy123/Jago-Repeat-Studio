@@ -6,9 +6,9 @@ function directions(){
  try{if(bank.value.length>600000)throw Error();const list=JSON.parse(bank.value);if(!Array.isArray(list)||list.length>8)throw Error();return list.map(d=>{if(typeof d.name!=='string'||!d.name.trim()||d.name.length>64||typeof d.preview!=='string'||d.preview.length>70000||!d.preview.startsWith('data:image/png;base64,'))throw Error();return {...d,settings:JagoRepeatVariations.validateRecipe({format:'jago-repeat-recipe',version:1,settings:d.settings})};});}catch{return [];}
 }
 function saveBank(list){flushHistory();bank.value=JSON.stringify(list);update();flushHistory();renderBank();}
-function keep(settings,preview){
+async function keep(settings,preview){
  const list=directions();if(list.length>=8)return toast('This project has eight saved directions. Remove one to make room.');
- const name=prompt('Name this pattern direction','A little variation');if(!name?.trim())return;
+ const name=await JagoLook.ask('Name this pattern direction','A little variation');if(!name?.trim())return;
  const img=new Image();const owner=$('suiteProjectId').value;img.onload=()=>{if($('suiteProjectId').value!==owner)return;const thumb=canvas(128,88);thumb.getContext('2d').drawImage(img,0,0,128,88);const current=directions();if(current.length>=8)return toast('Keep up to eight directions.');current.push({name:name.trim().slice(0,64),settings,preview:thumb.toDataURL()});saveBank(current);toast('Direction kept in this project. Save the project to keep it on disk.');};img.src=preview;
 }
 const motifs=$('repeatBatchMotifs'),check=$('repeatCheck'),bankList=$('directionBank');
@@ -18,8 +18,8 @@ function repeatThumb(tile,w,h){const c=canvas(w,h),g=c.getContext('2d'),s=w/2.5/
 function renderBank(){bankList.replaceChildren();const list=directions();if(!list.length){bankList.innerHTML='<p class="help">Arrangements you keep are saved inside the project.</p>';return;}
  for(const [i,d]of list.entries()){
   const card=document.createElement('section'),image=new Image(),name=document.createElement('strong');image.src=d.preview;image.alt='Saved repeating proof';name.textContent=d.name;
-  const use=document.createElement('button');use.className='primary';use.textContent='Use';use.onclick=()=>{if(exportBusy)return toast('Wait for export to finish.');if(Object.keys(overrides).length||manualItems.length){if(!confirm('Replace this arrangement with the saved layout settings? Your sources remain and Undo restores the arrangement.'))return;}JagoRepeatVariations.apply(d.settings);};
-  const rename=document.createElement('button');rename.textContent='Rename';rename.onclick=()=>{const value=prompt('Direction name',d.name);if(value?.trim()){const next=directions();if(!next[i])return;next[i].name=value.trim().slice(0,64);saveBank(next);}};
+  const use=document.createElement('button');use.className='primary';use.textContent='Use';use.onclick=async()=>{if(exportBusy)return toast('Wait for export to finish.');if(Object.keys(overrides).length||manualItems.length){if(!await JagoLook.sure('Replace this arrangement with the saved layout settings? Your sources remain and Undo restores the arrangement.'))return;}JagoRepeatVariations.apply(d.settings);};
+  const rename=document.createElement('button');rename.textContent='Rename';rename.onclick=async()=>{const value=await JagoLook.ask('Direction name',d.name);if(value?.trim()){const next=directions();if(!next[i])return;next[i].name=value.trim().slice(0,64);saveBank(next);}};
   const remove=document.createElement('button');remove.textContent='Remove';remove.onclick=()=>saveBank(directions().filter((_,j)=>j!==i));card.append(image,name,use,rename,remove);bankList.append(card);
  }
 }

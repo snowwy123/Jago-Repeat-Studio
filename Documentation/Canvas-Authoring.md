@@ -26,7 +26,7 @@ The existing Edit inspector remains available for precision edits. **Done select
 
 ## Examples and repeats
 
-Signal bloom, Electric ribbons and Midnight orbit join the existing Botanical stationery, Folded geometry and Night garden studies. Thumbnails show actual rendered repeats, not an approximation of an individual source. Original vector motifs remain editable through their source settings and can be replaced with your artwork.
+The built-in studies open from the examples panel. Thumbnails show actual rendered repeats, not an approximation of an individual source. Original vector motifs remain editable through their source settings and can be replaced with your artwork.
 
 Electric ribbons uses six mirrored rows and columns on a 1152 px tile. Odd alternating mirror counts may interrupt the intended rhythm at the tile join; the Arrange panel now warns about this. Half brick means alternate rows are shifted; half drop means alternate columns are shifted. These corrected labels do not change the layout algorithms.
 
