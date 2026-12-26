@@ -99,8 +99,14 @@ function open(kind='cushion'){
 }
 // Small versions sit in Check, wearing the current pattern.
 const picks=Object.entries(things).map(([id,item])=>{const b=JagoLook.pick(item.name,null,128,96);b.dataset.thing=id;b.onclick=()=>open(id);return b});$('thingPicks').append(...picks);
-let shown='',timer=0;
-function later(){clearTimeout(timer);timer=setTimeout(()=>{if($('thingPicks').offsetParent===null||exportBusy||!assets.some(a=>a.enabled))return;const key=liveSignature();if(key===shown)return;shown=key;for(const b of picks){const c=b.querySelector('canvas'),g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.imageSmoothingQuality='high';g.drawImage(render(b.dataset.thing),0,0,c.width,c.height)}},250)}
+let shown='',timer=0,round=0;
+// One picture at a time, with a pause between them, so the studio keeps answering while they are drawn.
+function later(){clearTimeout(timer);timer=setTimeout(async()=>{
+ const can=()=>$('thingPicks').offsetParent!==null&&!exportBusy&&assets.some(a=>a.enabled);if(!can())return;
+ const key=liveSignature();if(key===shown)return;const mine=++round;shown='';
+ for(const b of picks){if(mine!==round||!can()||liveSignature()!==key)return;const c=b.querySelector('canvas'),g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.imageSmoothingQuality='high';g.drawImage(render(b.dataset.thing),0,0,c.width,c.height);await new Promise(r=>setTimeout(r,20))}
+ if(mine===round)shown=key;
+},250)}
 const updateBefore=update;update=function(){updateBefore();later()};
 new MutationObserver(later).observe(document.body,{attributes:true,attributeFilter:['data-task']});
 window.JagoRepeatThings={open,render,things:Object.keys(things)};
